@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.1](https://github.com/KalebJS/speakr-recorder/compare/v1.6.0...v1.6.1) (2026-12-01)
+
+### Bug Fixes
+
+* **ui:** keep caption slot fixed and use Lucide icons ([3d318e6](https://github.com/KalebJS/speakr-recorder/commit/3d318e6523efa410b10ad6096b03a355c46b5d5e))
+
 ## [1.6.0](https://github.com/KalebJS/speakr-recorder/compare/v1.5.0...v1.6.0) (2026-12-01)
 
 ### Features
