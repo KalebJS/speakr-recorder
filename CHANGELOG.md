@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.7.0](https://github.com/KalebJS/speakr-recorder/compare/v1.6.5...v1.7.0) (2026-12-01)
+
+### Features
+
+* **ui:** replace discard button with slide-to-confirm ([0708eee](https://github.com/KalebJS/speakr-recorder/commit/0708eeeb109fecba00c6d9ab3cc75b4123fe5ea9))
+
 ## [1.6.5](https://github.com/KalebJS/speakr-recorder/compare/v1.6.4...v1.6.5) (2026-12-01)
 
 ### Bug Fixes
