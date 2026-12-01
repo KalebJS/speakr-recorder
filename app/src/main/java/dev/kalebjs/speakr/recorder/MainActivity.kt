@@ -37,10 +37,15 @@ class MainViewModel : ViewModel() {
 
     /** Manual send from the queue screen: prompt on metered, else upload. */
     fun sendFromQueue(path: String) {
-        if (File(path).exists()) {
-            submit(path, App.loadQueue().firstOrNull { it.path == path }?.tagIds ?: emptyList())
-        } else {
-            App.removeQueued(path)
+        viewModelScope.launch {
+            val tagIds = withContext(Dispatchers.IO) {
+                if (!File(path).exists()) {
+                    App.removeQueued(path)
+                    return@withContext null
+                }
+                App.loadQueue().firstOrNull { it.path == path }?.tagIds ?: emptyList()
+            }
+            tagIds?.let { submit(path, it) }
         }
     }
 
@@ -198,9 +203,11 @@ class MainViewModel : ViewModel() {
     }
 
     fun discard(path: String) {
-        File(path).delete()
-        App.removeQueued(path)
-        App.clearSessionPath(path)
+        viewModelScope.launch(Dispatchers.IO) {
+            File(path).delete()
+            App.removeQueued(path)
+            App.clearSessionPath(path)
+        }
     }
 }
 

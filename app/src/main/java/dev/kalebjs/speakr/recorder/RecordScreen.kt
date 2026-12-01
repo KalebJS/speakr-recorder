@@ -43,6 +43,8 @@ import androidx.core.content.ContextCompat
 import androidx.compose.runtime.livedata.observeAsState
 import dev.kalebjs.speakr.recorder.ui.blockTouches
 import dev.kalebjs.speakr.recorder.ui.formatElapsed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.sqrt
 
@@ -122,7 +124,10 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     // A send parked for Wi-Fi is now a queue entry, not the review target —
     // dismiss the drawer instead of leaving it over a disabled Send button.
     LaunchedEffect(pendingPath, pendingCount) {
-        if (pendingPath == null && queueHasWifiOnly()) drawerOpen = false
+        if (pendingPath == null) {
+            val wifiOnly = withContext(Dispatchers.IO) { queueHasWifiOnly() }
+            if (wifiOnly) drawerOpen = false
+        }
     }
 
     // Self-heal: the UI mirror is posted from background threads, so a late
@@ -142,7 +147,10 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
 
     // The moment the network becomes unmetered, drain anything parked for Wi-Fi.
     LaunchedEffect(onMetered) {
-        if (!onMetered && queueHasWifiOnly()) UploadWorker.kick()
+        if (!onMetered) {
+            val wifiOnly = withContext(Dispatchers.IO) { queueHasWifiOnly() }
+            if (wifiOnly) UploadWorker.kick()
+        }
     }
 
     // Auto-dismiss the success flash.
@@ -489,8 +497,12 @@ private fun queueHasWifiOnly(): Boolean =
 @Composable
 private fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Unit) {
     val pendingCount by App.pendingCount.observeAsState(0)
-    // Reload on every count change; send-now/delete both change it.
-    val items = remember(pendingCount, onMetered) { App.loadQueue().toList() }
+    // Reload on every count change; send-now/delete both change it. The JSON
+    // read stays off the main thread.
+    var items by remember { mutableStateOf(emptyList<PendingUpload>()) }
+    LaunchedEffect(pendingCount, onMetered) {
+        items = withContext(Dispatchers.IO) { App.loadQueue().toList() }
+    }
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
