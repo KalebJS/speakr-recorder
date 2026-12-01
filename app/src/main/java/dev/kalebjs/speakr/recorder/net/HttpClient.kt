@@ -1,7 +1,7 @@
 package dev.kalebjs.speakr.recorder.net
 
-import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
 
 /**
  * One process-wide OkHttp client: a single dispatcher and connection pool for

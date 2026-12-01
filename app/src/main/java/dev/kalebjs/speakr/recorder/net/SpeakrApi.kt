@@ -1,6 +1,8 @@
 package dev.kalebjs.speakr.recorder.net
 
 import dev.kalebjs.speakr.recorder.data.Tag
+import java.io.File
+import java.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -10,8 +12,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.Response
-import java.io.File
-import java.io.IOException
 
 /** Minimal Speakr REST API v1 client (Bearer token auth). */
 class SpeakrApi(

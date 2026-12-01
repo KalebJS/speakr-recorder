@@ -30,16 +30,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainViewModel
 import dev.kalebjs.speakr.recorder.audio.RecorderService
+import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.update.UpdateInfo
 import dev.kalebjs.speakr.recorder.update.UpdatePhase
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
-import dev.kalebjs.speakr.recorder.data.Tag
+import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
-import kotlin.math.sqrt
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

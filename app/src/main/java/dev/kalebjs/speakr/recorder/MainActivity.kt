@@ -19,18 +19,18 @@ import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
-import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.RecordScreen
 import dev.kalebjs.speakr.recorder.ui.SetupScreen
 import dev.kalebjs.speakr.recorder.ui.SpeakrTheme
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.ui.UiEvents
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
-import dev.kalebjs.speakr.recorder.ui.UiEvents
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Interval between foreground update checks (~6 hours). */
 private const val UPDATE_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000

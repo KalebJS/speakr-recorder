@@ -1,4 +1,5 @@
 package dev.kalebjs.speakr.recorder.upload
+
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
@@ -6,15 +7,10 @@ import dev.kalebjs.speakr.recorder.net.SpeakrException
 import dev.kalebjs.speakr.recorder.net.isUnrecoverable
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
-
-import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
-import dev.kalebjs.speakr.recorder.upload.KickGate
-import dev.kalebjs.speakr.recorder.upload.QueuePolicy
-import dev.kalebjs.speakr.recorder.upload.QueueTransition
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import java.io.File
 
 /**
  * Drains the upload queue in the background. Failed uploads stay queued and

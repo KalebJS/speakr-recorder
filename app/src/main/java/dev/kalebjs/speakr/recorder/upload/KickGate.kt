@@ -1,8 +1,8 @@
 package dev.kalebjs.speakr.recorder.upload
 
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Serializes [action] with a rerun flag. A kick that arrives while the action

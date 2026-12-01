@@ -1,6 +1,4 @@
 package dev.kalebjs.speakr.recorder.ui
-import dev.kalebjs.speakr.recorder.App
-import dev.kalebjs.speakr.recorder.MainViewModel
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.MainViewModel
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable

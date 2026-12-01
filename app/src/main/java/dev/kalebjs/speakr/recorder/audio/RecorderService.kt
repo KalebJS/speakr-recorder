@@ -1,10 +1,4 @@
 package dev.kalebjs.speakr.recorder.audio
-import dev.kalebjs.speakr.recorder.App
-import dev.kalebjs.speakr.recorder.MainActivity
-import dev.kalebjs.speakr.recorder.data.PendingUpload
-import dev.kalebjs.speakr.recorder.ui.UiEvent
-import dev.kalebjs.speakr.recorder.ui.UiEvents
-import dev.kalebjs.speakr.recorder.upload.UploadWorker
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -21,14 +15,19 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.IBinder
-import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.MainActivity
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.ui.UiEvents
+import dev.kalebjs.speakr.recorder.upload.UploadWorker
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
 /**
  * Foreground capture via AudioRecord -> MediaCodec(AAC-LC) -> MediaMuxer(MP4).
