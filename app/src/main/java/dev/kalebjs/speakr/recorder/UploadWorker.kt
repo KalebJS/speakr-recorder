@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Drains the upload queue in the background. Failed uploads stay queued and
@@ -17,16 +18,29 @@ import java.io.File
 object UploadWorker {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var running = false
+    private val running = AtomicBoolean(false)
+    private val rerun = AtomicBoolean(false)
 
+    /**
+     * Serialized drain with a rerun flag: a kick that arrives mid-drain is
+     * replayed instead of being silently dropped. Called from the UI thread,
+     * the capture thread, the connectivity callback, and service finalize.
+     */
     fun kick() {
-        if (running) return
-        running = true
+        if (!running.compareAndSet(false, true)) {
+            rerun.set(true)
+            return
+        }
         scope.launch {
             try {
-                drain()
+                do {
+                    rerun.set(false)
+                    drain()
+                } while (rerun.get())
             } finally {
-                running = false
+                running.set(false)
+                // Close the race between the loop check and clearing the flag.
+                if (rerun.get()) kick()
             }
         }
     }
