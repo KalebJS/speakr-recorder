@@ -22,6 +22,10 @@
     {
       "filename": "package.json",
       "type": "json"
+    },
+    {
+      "filename": "package-lock.json",
+      "updater": "scripts/package-lock-updater.cjs"
     }
   ]
 }
