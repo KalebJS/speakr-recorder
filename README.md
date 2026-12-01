@@ -52,6 +52,32 @@ CI runs the same command and publishes the debug APK as an artifact. Pushing a
 `v*` tag creates a GitHub release with `app-debug.apk` attached, which is the
 asset the in-app updater looks for.
 
+## Commits and releases
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+Install the Node tooling once:
+
+```
+npm install
+```
+
+Use `npm run commit` for the Commitizen prompt, or write a conventional message
+by hand. The `commit-msg` hook runs commitlint; pull requests are checked in CI
+too.
+
+Cut a release with:
+
+```
+npm run release:dry   # preview the bump and changelog
+npm run release       # bump versionName/versionCode, write CHANGELOG.md, commit, tag
+git push --follow-tags
+```
+
+`commit-and-tag-version` chooses the version from the commits since the last tag
+(`feat` bumps minor, `fix`/`perf` patch, `!`/`BREAKING CHANGE` major). The tag
+triggers CI, which builds the APK and attaches it to the GitHub release that the
+in-app updater consumes.
+
 ## Release signing
 
 Releases are currently debug-signed with the committed `debug.keystore`
@@ -70,8 +96,8 @@ stops working; the encrypted-file format must be migrated at the same time.
 
 1. Install the APK and open **Speakr Recorder**
 2. Enter your Speakr server URL (e.g. `https://speakr.example.com`) and an API token (Speakr → Settings → API Tokens), then **Test connection**
-3. Tap the big button to record; tap again to stop
-4. Pick tags (optional) → **Send to Speakr**
+3. Tap the big button to record; tap again to pause or resume
+4. Pause (or use the notification's Stop action), open **Tags & send**, pick tags (optional), then **Send to Speakr**
 
 Recordings you send appear in your Speakr web UI like any other upload.
 
