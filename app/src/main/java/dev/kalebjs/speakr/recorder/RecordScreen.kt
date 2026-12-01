@@ -101,6 +101,21 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
         if (pendingPath == null && queueHasWifiOnly()) drawerOpen = false
     }
 
+    // Self-heal: the UI mirror is posted from background threads, so a late
+    // queue/upload write can leave it disagreeing with the session's real send
+    // target. Re-publish the authoritative path rather than showing a dead
+    // "Finish & send" for a recording that is still safe on disk.
+    LaunchedEffect(recording, paused, pendingPath) {
+        val authoritative = App.currentSessionPath()
+        if (authoritative != pendingPath) App.setSessionPath(authoritative)
+    }
+
+    // Nothing left to send (sent, discarded, or a stale sheet): dismiss it
+    // instead of leaving a disabled Send button on screen.
+    LaunchedEffect(recording, pendingPath, uploading) {
+        if (!recording && pendingPath == null && !uploading) drawerOpen = false
+    }
+
     // The moment the network becomes unmetered, drain anything parked for Wi-Fi.
     LaunchedEffect(onMetered) {
         if (!onMetered && queueHasWifiOnly()) UploadWorker.kick()

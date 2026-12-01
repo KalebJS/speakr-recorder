@@ -47,6 +47,14 @@ object App {
     private val _transcript = MutableLiveData("")
     val transcript: LiveData<String> = _transcript
     val recordingFilePath = MutableLiveData<String?>(null)
+    /**
+     * Authoritative send target for the current session. [recordingFilePath]
+     * is only the UI mirror: it is posted from background threads, and every
+     * upload/queue path clears it once its own file is consumed — guarded so a
+     * stale send can never wipe the path of a recording that started since.
+     */
+    private val sessionPath = SessionPath()
+
     val pendingCount = MutableLiveData(0)
     val lastMessage = MutableLiveData<String?>(null)
     val successFlash = MutableLiveData(false)
@@ -267,8 +275,29 @@ object App {
         }
     }
 
-    fun onRecordingStarted(path: String) {
+    /** The recording awaiting tags/send right now, if any (source of truth). */
+    fun currentSessionPath(): String? = sessionPath.value
+
+    /** Point the session at [path], or null once it has been consumed. */
+    fun setSessionPath(path: String?) {
+        sessionPath.set(path)
         recordingFilePath.postValue(path)
+    }
+
+    /**
+     * Clear the send target — but only if it still points at [path]. Pass null
+     * to force-clear when the owning session is aborting or finalizing.
+     *
+     * Without the guard, a slow/failed send of an old recording clears the
+     * path of whatever recording is live by then, which greys out
+     * "Finish & send to Speakr" for a session whose audio is still safe.
+     */
+    fun clearSessionPath(path: String? = null) {
+        if (sessionPath.clear(path)) recordingFilePath.postValue(null)
+    }
+
+    fun onRecordingStarted(path: String) {
+        setSessionPath(path)
         recording.postValue(true)
     }
 }

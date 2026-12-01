@@ -127,7 +127,8 @@ class MainViewModel : ViewModel() {
                 )
             }
             App.toast("Waiting for Wi-Fi")
-            App.recordingFilePath.postValue(null)
+            // Only this file's review target is consumed, not a newer session's.
+            App.clearSessionPath(p.path)
         }
     }
 
@@ -174,7 +175,9 @@ class MainViewModel : ViewModel() {
             } finally {
                 App.releaseSend(path)
                 uploadingPath.value = null
-                App.recordingFilePath.postValue(null)
+                // Guarded: a send that finishes late must not clear the path of
+                // a recording started (or paused) while it was in flight.
+                App.clearSessionPath(path)
             }
         }
     }
@@ -182,7 +185,7 @@ class MainViewModel : ViewModel() {
     fun discard(path: String) {
         File(path).delete()
         App.removeQueued(path)
-        App.recordingFilePath.postValue(null)
+        App.clearSessionPath(path)
     }
 }
 

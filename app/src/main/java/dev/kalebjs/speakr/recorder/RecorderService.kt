@@ -297,7 +297,8 @@ class RecorderService : Service() {
             App.recording.postValue(false)
             App.paused.postValue(false)
             if (aborted) {
-                App.recordingFilePath.postValue(null)
+                // Force-clear: this session is being dropped, nothing to send.
+                App.clearSessionPath()
             } else {
                 outputFile?.let { f ->
                     if (f.length() > 0) {
