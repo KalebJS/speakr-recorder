@@ -36,14 +36,14 @@ object UploadWorker {
         if (!App.settings.isConfigured) return
         val settings = App.settings.current
         val api = SpeakrApi(settings.serverUrl, settings.apiToken)
-        val queue = App.loadQueue()
+        val queue = App.queue.snapshot()
         val now = System.currentTimeMillis()
         val metered = NetworkMonitor.isMetered(App.context)
 
         for (item in queue) {
             val file = File(item.path)
             if (!file.exists()) {
-                App.removeQueued(item.path)
+                App.queue.remove(item.path)
                 continue
             }
             // Abandoned, backoff, Wi-Fi-only, and review-only gates.
@@ -51,10 +51,10 @@ object UploadWorker {
 
             // One sender at a time: skip if the inline submit already owns
             // this file (or vice versa). Prevents double uploads.
-            if (!App.claimSend(item.path)) continue
+            if (!App.sendArbiter.claim(item.path)) continue
             try {
                 api.upload(file, item.tagIds)
-                App.removeQueued(item.path)
+                App.queue.remove(item.path)
                 file.delete()
                 App.toast("Sent to Speakr")
             } catch (e: SpeakrException) {
@@ -62,7 +62,7 @@ object UploadWorker {
                 // Always persist the attempt. Persisting only the retry case was
                 // the bug: the terminal entry stayed at attempts = 9, so it was
                 // retried forever, re-alerted, and copied to Downloads each pass.
-                App.updateQueueEntry(updated)
+                App.queue.update(updated)
                 if (updated.abandoned) {
                     val savedName = App.saveRecordingToDownloads(item.path)
                     App.uploadFailure.postValue(
@@ -82,9 +82,9 @@ object UploadWorker {
                 if (e.isUnrecoverable) break
             } catch (e: Exception) {
                 // Unexpected local failure: record the attempt and keep going.
-                App.updateQueueEntry(QueueTransition.afterFailure(item, now))
+                App.queue.update(QueueTransition.afterFailure(item, now))
             } finally {
-                App.releaseSend(item.path)
+                App.sendArbiter.release(item.path)
             }
         }
     }

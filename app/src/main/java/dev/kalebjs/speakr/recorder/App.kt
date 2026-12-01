@@ -8,9 +8,14 @@ import android.provider.MediaStore
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.data.SendArbiter
 import dev.kalebjs.speakr.recorder.data.SettingsRepository
 import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.data.UploadQueueFile
+import dev.kalebjs.speakr.recorder.data.UploadQueueRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -19,6 +24,17 @@ import java.io.File
 object App {
     lateinit var context: Context
         private set
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    lateinit var settings: SettingsRepository
+        private set
+
+    lateinit var queue: UploadQueueRepository
+        private set
+
+    /** Exactly one sender may own a path at a time; see [SendArbiter]. */
+    val sendArbiter = SendArbiter()
 
     val recording = MutableLiveData(false)
     val paused = MutableLiveData(false)
@@ -37,7 +53,6 @@ object App {
      */
     private val sessionPath = SessionPath()
 
-    val pendingCount = MutableLiveData(0)
     val lastMessage = MutableLiveData<String?>(null)
     val successFlash = MutableLiveData(false)
     /** Failsafe alert: shown once when an upload permanently fails. */
@@ -50,9 +65,6 @@ object App {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    lateinit var settings: SettingsRepository
-        private set
-
     private var initialized = false
 
     /** Idempotent: Application.onCreate and tests/tools may both call this. */
@@ -62,89 +74,17 @@ object App {
         initialized = true
         context = app
         settings = SettingsRepository(app)
+        queue = UploadQueueRepository(
+            UploadQueueFile(File(app.filesDir, "upload_queue.json"), json),
+            appScope
+        )
+        queue.start()
         loadTagsCache()
-        refreshPendingCount()
         // Registered exactly once per process, not on every activity creation.
         NetworkMonitor.watchUnmetered(app) {
             UploadWorker.kick()
         }
     }
-
-    private val queueStore by lazy {
-        UploadQueueFile(File(context.filesDir, "upload_queue.json"), json)
-    }
-
-    @Synchronized
-    fun loadQueue(): MutableList<PendingUpload> = queueStore.load()
-
-    @Synchronized
-    fun saveQueue(q: List<PendingUpload>) {
-        queueStore.save(q)
-        pendingCount.postValue(q.size)
-    }
-
-    /** Re-publish the stored count without rewriting the queue file. */
-    fun refreshPendingCount() = pendingCount.postValue(loadQueue().size)
-
-    @Synchronized
-    fun enqueueUpload(p: PendingUpload) {
-        val q = loadQueue()
-        q.add(p)
-        saveQueue(q)
-    }
-
-    @Synchronized
-    fun updateQueueEntry(updated: PendingUpload) {
-        val q = loadQueue()
-        val idx = q.indexOfFirst { it.path == updated.path }
-        if (idx >= 0) {
-            q[idx] = updated
-            saveQueue(q)
-        }
-    }
-
-    @Synchronized
-    fun removeQueued(path: String) {
-        val q = loadQueue()
-        q.removeAll { it.path == path }
-        saveQueue(q)
-    }
-
-    /** Queue only if this exact file isn't already queued (idempotent finalize). */
-    @Synchronized
-    fun enqueueIfAbsent(p: PendingUpload) {
-        val q = loadQueue()
-        if (q.none { it.path == p.path }) {
-            q.add(p)
-            saveQueue(q)
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Send arbitration: exactly one sender may own a path at a time.
-    // Prevents the recorder finalize's UploadWorker.kick() racing the
-    // drawer's inline submit() and uploading the file twice.
-    // ------------------------------------------------------------------
-
-    /** Paths with an upload attempt in flight (inline submit or worker). */
-    private val inFlight = mutableSetOf<String>()
-
-    @Synchronized
-    fun claimSend(path: String): Boolean =
-        if (path in inFlight) false else { inFlight.add(path); true }
-
-    @Synchronized
-    fun releaseSend(path: String) {
-        inFlight.remove(path)
-    }
-
-    /**
-     * Armed by the drawer just before ACTION_STOP when the user chose
-     * "Finish & send": the finalize path must skip its own kick so the
-     * drawer's submit remains the only sender.
-     */
-    @Volatile
-    var sendArmed: Boolean = false
 
     private val tagsCacheFile: File
         get() = File(context.filesDir, "tags_cache.json")

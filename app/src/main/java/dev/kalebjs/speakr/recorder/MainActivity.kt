@@ -47,10 +47,10 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch {
             val tagIds = withContext(Dispatchers.IO) {
                 if (!File(path).exists()) {
-                    App.removeQueued(path)
+                    App.queue.remove(path)
                     return@withContext null
                 }
-                App.loadQueue().firstOrNull { it.path == path }?.tagIds ?: emptyList()
+                App.queue.snapshot().firstOrNull { it.path == path }?.tagIds ?: emptyList()
             }
             tagIds?.let { submit(path, it) }
         }
@@ -95,7 +95,7 @@ class MainViewModel : ViewModel() {
         if (uploadingPath.value != null) return
         // Any submit settles the drawer's armed send: the finalize path has
         // either already run (paused flow) or never will.
-        App.sendArmed = false
+        App.sendArbiter.sendArmed = false
         // Metered-network gate: on mobile data, ask before spending it.
         if (!forceNow && NetworkMonitor.isMetered(App.context)) {
             pendingSend = PendingSend(path, tagIds)
@@ -129,9 +129,9 @@ class MainViewModel : ViewModel() {
         pendingSend = null
         App.sendPrompt.postValue(null)
         viewModelScope.launch(Dispatchers.IO) {
-            val entry = App.loadQueue().firstOrNull { it.path == p.path }
+            val entry = App.queue.snapshot().firstOrNull { it.path == p.path }
             if (entry != null) {
-                App.updateQueueEntry(
+                App.queue.update(
                     entry.copy(
                         tagIds = p.tagIds,
                         wifiOnly = true,
@@ -141,7 +141,7 @@ class MainViewModel : ViewModel() {
                     )
                 )
             } else {
-                App.enqueueUpload(
+                App.queue.enqueue(
                     PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
                 )
             }
@@ -154,7 +154,7 @@ class MainViewModel : ViewModel() {
     private fun doSubmit(path: String, tagIds: List<Long>) {
         if (uploadingPath.value != null) return
         // One sender at a time: the worker may already own this file.
-        if (!App.claimSend(path)) {
+        if (!App.sendArbiter.claim(path)) {
             App.toast("Already sending…")
             return
         }
@@ -163,9 +163,9 @@ class MainViewModel : ViewModel() {
             try {
                 // Attach tags to the queued entry (or create one), then send inline
                 // for immediate feedback. Queue + backoff still covers retries.
-                val entry = App.loadQueue().firstOrNull { it.path == path }
+                val entry = App.queue.snapshot().firstOrNull { it.path == path }
                 if (entry != null) {
-                    App.updateQueueEntry(
+                    App.queue.update(
                         entry.copy(
                             tagIds = tagIds,
                             wifiOnly = false,
@@ -175,14 +175,14 @@ class MainViewModel : ViewModel() {
                         )
                     )
                 } else {
-                    App.enqueueIfAbsent(
+                    App.queue.enqueue(
                         PendingUpload(path = path, tagIds = tagIds)
                     )
                 }
                 try {
                     if (!App.settings.isConfigured) throw SpeakrException.NotConfigured()
                     SpeakrApi(App.settings.serverUrl, App.settings.apiToken).upload(File(path), tagIds)
-                    App.removeQueued(path)
+                    App.queue.remove(path)
                     File(path).delete()
                     App.successFlash.postValue(true)
                 } catch (e: Exception) {
@@ -200,7 +200,7 @@ class MainViewModel : ViewModel() {
                     UploadWorker.kick()
                 }
             } finally {
-                App.releaseSend(path)
+                App.sendArbiter.release(path)
                 uploadingPath.value = null
                 // Guarded: a send that finishes late must not clear the path of
                 // a recording started (or paused) while it was in flight.
@@ -212,7 +212,7 @@ class MainViewModel : ViewModel() {
     fun discard(path: String) {
         viewModelScope.launch(Dispatchers.IO) {
             File(path).delete()
-            App.removeQueued(path)
+            App.queue.remove(path)
             App.clearSessionPath(path)
         }
     }

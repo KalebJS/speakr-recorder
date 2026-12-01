@@ -17,6 +17,8 @@ import android.media.MediaRecorder
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
 import dev.kalebjs.speakr.recorder.data.PendingUpload
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -307,17 +309,21 @@ class RecorderService : Service() {
             } else {
                 outputFile?.let { f ->
                     if (f.length() > 0) {
-                        if (!App.sendArmed) {
+                        if (!App.sendArbiter.sendArmed) {
                             // Standalone stop (notification Stop / button): park
                             // the recording in the visible queue for review —
                             // the worker must not auto-upload it (double-send).
-                            App.enqueueIfAbsent(
-                                PendingUpload(
-                                    path = f.absolutePath,
-                                    tagIds = emptyList(),
-                                    holdForReview = true
+                            // Blocking is deliberate: the save must finish before
+                            // stopSelf lets the process go away.
+                            runBlocking(Dispatchers.IO) {
+                                App.queue.enqueue(
+                                    PendingUpload(
+                                        path = f.absolutePath,
+                                        tagIds = emptyList(),
+                                        holdForReview = true
+                                    )
                                 )
-                            )
+                            }
                             App.toast("Saved — open ▲ to review and send")
                         }
                         // sendArmed: the drawer's submit() is already the sender.
@@ -326,10 +332,10 @@ class RecorderService : Service() {
                         App.toast("Recording failed — nothing saved")
                     }
                 }
-                if (!App.sendArmed) {
+                if (!App.sendArbiter.sendArmed) {
                     UploadWorker.kick()
                 }
-                App.sendArmed = false
+                App.sendArbiter.sendArmed = false
             }
             stopTickTimer()
             stopSelf()

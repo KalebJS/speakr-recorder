@@ -40,13 +40,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.data.Tag
 import androidx.compose.runtime.livedata.observeAsState
 import dev.kalebjs.speakr.recorder.ui.blockTouches
 import dev.kalebjs.speakr.recorder.ui.formatElapsed
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.sqrt
 
@@ -59,7 +58,8 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     val level by App.level.observeAsState(0.0)
     val transcript by App.transcript.observeAsState("")
     val pendingPath by App.recordingFilePath.observeAsState()
-    val pendingCount by App.pendingCount.observeAsState(0)
+    val queue by App.queue.entries.collectAsStateWithLifecycle()
+    val pendingCount = queue.size
     val message by App.lastMessage.observeAsState()
     val successFlash by App.successFlash.observeAsState(false)
     val uploadFailure by App.uploadFailure.observeAsState()
@@ -125,11 +125,8 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
 
     // A send parked for Wi-Fi is now a queue entry, not the review target —
     // dismiss the drawer instead of leaving it over a disabled Send button.
-    LaunchedEffect(pendingPath, pendingCount) {
-        if (pendingPath == null) {
-            val wifiOnly = withContext(Dispatchers.IO) { queueHasWifiOnly() }
-            if (wifiOnly) drawerOpen = false
-        }
+    LaunchedEffect(pendingPath, queue) {
+        if (pendingPath == null && queue.any { it.wifiOnly }) drawerOpen = false
     }
 
     // Self-heal: the UI mirror is posted from background threads, so a late
@@ -148,11 +145,8 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     }
 
     // The moment the network becomes unmetered, drain anything parked for Wi-Fi.
-    LaunchedEffect(onMetered) {
-        if (!onMetered) {
-            val wifiOnly = withContext(Dispatchers.IO) { queueHasWifiOnly() }
-            if (wifiOnly) UploadWorker.kick()
-        }
+    LaunchedEffect(onMetered, queue) {
+        if (!onMetered && queue.any { it.wifiOnly }) UploadWorker.kick()
     }
 
     // Auto-dismiss the success flash.
@@ -276,12 +270,12 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
                     onSubmit = { ids ->
                         pendingPath?.let { p ->
                             if (!recording) {
-                                App.sendArmed = true
+                                App.sendArbiter.sendArmed = true
                                 vm.submit(p, ids)
                             } else {
                                 // Paused: finalize the session, then auto-send
                                 // once the file is closed.
-                                App.sendArmed = true
+                                App.sendArbiter.sendArmed = true
                                 submitAfterStop = ids
                                 ContextCompat.startForegroundService(
                                     App.context,
@@ -492,19 +486,9 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     }
 }
 
-/** True when any queued entry is parked for Wi-Fi. */
-private fun queueHasWifiOnly(): Boolean =
-    App.loadQueue().any { it.wifiOnly }
-
 @Composable
 private fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Unit) {
-    val pendingCount by App.pendingCount.observeAsState(0)
-    // Reload on every count change; send-now/delete both change it. The JSON
-    // read stays off the main thread.
-    var items by remember { mutableStateOf(emptyList<PendingUpload>()) }
-    LaunchedEffect(pendingCount, onMetered) {
-        items = withContext(Dispatchers.IO) { App.loadQueue().toList() }
-    }
+    val items by App.queue.entries.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
