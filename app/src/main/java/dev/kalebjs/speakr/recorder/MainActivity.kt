@@ -248,7 +248,8 @@ class MainActivity : ComponentActivity() {
 
     private fun startRecordingService() {
         ContextCompat.startForegroundService(
-            this, Intent(this, RecorderService::class.java)
+            this,
+            Intent(this, RecorderService::class.java).setAction(RecorderService.ACTION_START)
         )
     }
 

@@ -52,6 +52,12 @@ class RecorderService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_START -> {
+                if (state == State.IDLE) {
+                    notifyForeground("Recording…")
+                    startCapture()
+                }
+            }
             ACTION_PAUSE -> pauseCapture()
             ACTION_RESUME -> resumeCapture()
             ACTION_ABORT -> {
@@ -66,14 +72,11 @@ class RecorderService : Service() {
                     state = State.RELEASING
                 } else stopSelf()
             }
-            else -> {
-                if (state == State.IDLE) {
-                    notifyForeground("Recording…")
-                    startCapture()
-                }
-            }
+            // No action (system restart with a null intent) or an unknown
+            // action must never be a valid start signal.
+            else -> stopSelf()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun notifyForeground(text: String) {
@@ -382,6 +385,7 @@ class RecorderService : Service() {
     companion object {
         const val CHANNEL_ID = "recording"
         const val NOTIF_ID = 42
+        const val ACTION_START = "dev.kalebjs.speakr.recorder.START"
         const val ACTION_STOP = "dev.kalebjs.speakr.recorder.STOP"
         const val ACTION_PAUSE = "dev.kalebjs.speakr.recorder.PAUSE"
         const val ACTION_RESUME = "dev.kalebjs.speakr.recorder.RESUME"
