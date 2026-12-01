@@ -62,6 +62,8 @@ object App {
     val tags = MutableLiveData<List<Tag>>(emptyList())
     /** Non-null while the "mobile data" send prompt is on screen. */
     val sendPrompt = MutableLiveData<String?>(null)
+    /** One-shot: the microphone permission is permanently denied. */
+    val micPermissionBlocked = MutableLiveData(false)
 
     private val json = Json { ignoreUnknownKeys = true }
 

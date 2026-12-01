@@ -1,6 +1,8 @@
 package dev.kalebjs.speakr.recorder
 
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -74,6 +76,30 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
         message?.let {
             snackbar.showSnackbar(it)
             App.lastMessage.postValue(null)
+        }
+    }
+
+    // Mic permanently denied: explain and offer a shortcut to app settings.
+    val micBlocked by App.micPermissionBlocked.observeAsState(false)
+    LaunchedEffect(micBlocked) {
+        if (!micBlocked) return@LaunchedEffect
+        App.micPermissionBlocked.postValue(false)
+        val result = snackbar.showSnackbar(
+            message = "Microphone permission is blocked — enable it in Settings to record",
+            actionLabel = "Open settings",
+            withDismissAction = true,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            runCatching {
+                val ctx = App.context
+                ctx.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${ctx.packageName}")
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
         }
     }
 

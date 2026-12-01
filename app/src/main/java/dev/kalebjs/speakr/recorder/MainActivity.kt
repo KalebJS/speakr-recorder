@@ -210,11 +210,16 @@ class MainActivity : ComponentActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-            val micOk = grants[Manifest.permission.RECORD_AUDIO] == true
-            val notifOk = !needsPostNotification() ||
-                grants[Manifest.permission.POST_NOTIFICATIONS] == true
-            if (micOk && notifOk) startRecordingService()
-            else App.toast("Microphone permission is required")
+            // Notifications are optional: a microphone foreground service works
+            // without POST_NOTIFICATIONS, so only the mic gates recording.
+            if (grants[Manifest.permission.RECORD_AUDIO] == true) {
+                startRecordingService()
+            } else if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+                // Permanently denied: the snackbar offers a route to Settings.
+                App.micPermissionBlocked.postValue(true)
+            } else {
+                App.toast("Microphone permission is required to record")
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
