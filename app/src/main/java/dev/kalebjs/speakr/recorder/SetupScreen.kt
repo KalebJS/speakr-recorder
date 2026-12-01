@@ -42,6 +42,14 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (url.trim().startsWith("http://", ignoreCase = true)) {
+            Text(
+                "Unencrypted — your API token will be sent in the clear on this network.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
         OutlinedTextField(
             value = token,
             onValueChange = { token = it },
