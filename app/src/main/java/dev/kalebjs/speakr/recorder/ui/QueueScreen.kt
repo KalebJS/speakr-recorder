@@ -78,7 +78,7 @@ private fun QueueItemCard(
     onDelete: () -> Unit
 ) {
     val file = remember(item.path) { File(item.path) }
-    val sizeMb = if (file.exists()) file.length() / (1024.0 * 1024.0) else 0.0
+    val size = remember(item.path) { formatSizeMb(if (file.exists()) file.length() else 0L) }
     val status = when {
         item.abandoned -> stringResource(R.string.queue_status_abandoned)
         item.wifiOnly && onMetered -> stringResource(R.string.queue_status_waiting_wifi)
@@ -99,11 +99,7 @@ private fun QueueItemCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            stringResource(
-                R.string.queue_item_meta,
-                status,
-                "%.1f MB".format(sizeMb)
-            ),
+            stringResource(R.string.queue_item_meta, status, size),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
