@@ -6,4 +6,5 @@ local.properties
 .DS_Store
 captures/
 .externalNativeBuild/
-.cxx/.kotlin/
+.cxx/
+.kotlin/

@@ -13,7 +13,7 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
-import android.os.Build
+import android.media.MediaRecorder
 import android.os.IBinder
 import java.io.File
 import java.text.SimpleDateFormat
@@ -47,7 +47,6 @@ class RecorderService : Service() {
     private var totalSamples = 0L
 
     private val sampleRate = 48_000
-    private var finalize = true
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -57,21 +56,19 @@ class RecorderService : Service() {
             ACTION_RESUME -> resumeCapture()
             ACTION_ABORT -> {
                 if (state != State.IDLE) {
-                    finalize = false
                     abortFlag = true
                     state = State.RELEASING
                 } else stopSelf()
             }
             ACTION_STOP -> {
                 if (state != State.IDLE) {
-                    finalize = true
                     abortFlag = false
                     state = State.RELEASING
                 } else stopSelf()
             }
             else -> {
                 if (state == State.IDLE) {
-                    startForegroundWith("Recording…")
+                    notifyForeground("Recording…")
                     startCapture()
                 }
             }
@@ -103,17 +100,11 @@ class RecorderService : Service() {
                 .setContentIntent(openApp)
                 .addAction(Notification.Action.Builder(null, "Stop", stopIntent).build())
                 .build()
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(
-                NOTIF_ID, notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            )
-        } else {
-            startForeground(NOTIF_ID, notification)
-        }
+        startForeground(
+            NOTIF_ID, notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        )
     }
-
-    private fun startForegroundWith(text: String) = notifyForeground(text)
 
     private fun startCapture() {
         val dir = File(getExternalFilesDir(null), "recordings").apply { mkdirs() }
@@ -127,7 +118,7 @@ class RecorderService : Service() {
                 sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
             )
             audioRecord = AudioRecord(
-                android.media.MediaRecorder.AudioSource.MIC,
+                MediaRecorder.AudioSource.MIC,
                 sampleRate,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
@@ -290,7 +281,8 @@ class RecorderService : Service() {
         } catch (_: InterruptedException) {
         } catch (_: Exception) {
         } finally {
-            val keep = state != State.RELEASING || outputFile?.let { it.length() > 0 } == true
+            // Keep/delete is decided by `aborted`: the file is discarded only
+            // when the session was explicitly aborted.
             val aborted = state == State.RELEASING && abortFlag
             cleanupMedia(keepFile = !aborted)
             state = State.IDLE
@@ -310,7 +302,6 @@ class RecorderService : Service() {
                                 PendingUpload(
                                     path = f.absolutePath,
                                     tagIds = emptyList(),
-                                    createdAt = System.currentTimeMillis(),
                                     holdForReview = true
                                 )
                             )

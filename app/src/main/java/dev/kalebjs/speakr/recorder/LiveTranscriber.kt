@@ -58,8 +58,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
     @Volatile private var capturing = false
 
     /** False = recognition unavailable or given up on; the UI just shows nothing. */
-    @Volatile var available = true
-        private set
+    @Volatile private var available = true
 
     /** Starts the first recognition session. Call from the main thread. */
     fun start() {
@@ -74,7 +73,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
                 return
             }
             recognizer?.setRecognitionListener(listener)
-            startSession("start")
+            startSession()
         } catch (_: Exception) {
             available = false
         }
@@ -121,7 +120,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
         capturing = true
         if (!available) return
         failStreak = 0
-        restartSession("resume")
+        restartSession()
     }
 
     /** Tears the recognizer down. Idempotent, safe from any thread. */
@@ -148,7 +147,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
         else -> null
     }
 
-    private fun startSession(reason: String) {
+    private fun startSession() {
         val rec = recognizer ?: return
         closeActiveReadEnd()
         val readEnd = openFreshPipe()
@@ -164,10 +163,10 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
         }
     }
 
-    private fun restartSession(reason: String) {
+    private fun restartSession() {
         main.post {
             if (!running || !capturing || !available) return@post
-            startSession(reason)
+            startSession()
         }
     }
 
@@ -259,7 +258,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
             }
             failStreak = 0
             postTranscript("")
-            restartSession("result")
+            restartSession()
         }
 
         override fun onError(error: Int) {
@@ -275,7 +274,7 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
                 closePipeOut()
                 return
             }
-            restartSession("error $error")
+            restartSession()
         }
     }
 

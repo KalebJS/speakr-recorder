@@ -19,7 +19,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -40,9 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.livedata.observeAsState
-import dev.kalebjs.speakr.recorder.SelfUpdate
+import dev.kalebjs.speakr.recorder.ui.formatElapsed
 import java.io.File
-import kotlin.math.min
 import kotlin.math.sqrt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,7 +49,6 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     val recording by App.recording.observeAsState(false)
     val paused by App.paused.observeAsState(false)
     val elapsed by App.elapsed.observeAsState(0L)
-    val amplitude by App.amplitude.observeAsState(0)
     val level by App.level.observeAsState(0.0)
     val transcript by App.transcript.observeAsState("")
     val pendingPath by App.recordingFilePath.observeAsState()
@@ -95,8 +92,8 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
         }
     }
 
-    // Re-open the drawer for a send that was parked ("Wait for Wi-Fi") so
-    // the recording is never silently lost — it's still the review target.
+    // A send parked for Wi-Fi is now a queue entry, not the review target —
+    // dismiss the drawer instead of leaving it over a disabled Send button.
     LaunchedEffect(pendingPath, pendingCount) {
         if (pendingPath == null && queueHasWifiOnly()) drawerOpen = false
     }
@@ -150,7 +147,6 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
             levels.clear()
             App.onTick(0)
             App.onLevel(0.0)
-            App.onAmplitude(0)
         }
     }
 
@@ -951,7 +947,7 @@ private fun SubmissionDrawer(
 }
 
 /** Flowing chip layout — wraps naturally, no ragged fixed rows. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TagChipRow(
     tags: List<Tag>,
@@ -992,12 +988,4 @@ private fun parseTagColor(hex: String?): Color? {
     } catch (_: Exception) {
         null
     }
-}
-
-private fun formatElapsed(seconds: Long): String {
-    val h = seconds / 3600
-    val m = (seconds % 3600) / 60
-    val s = seconds % 60
-    return if (h > 0) String.format("%d:%02d:%02d", h, m, s)
-    else String.format("%02d:%02d", m, s)
 }

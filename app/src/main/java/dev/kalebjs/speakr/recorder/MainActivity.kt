@@ -116,14 +116,13 @@ class MainViewModel : ViewModel() {
         val p = pendingSend ?: return
         pendingSend = null
         App.sendPrompt.postValue(null)
-        App.wifiWaiting = true
         viewModelScope.launch(Dispatchers.IO) {
             val entry = App.loadQueue().firstOrNull { it.path == p.path }
             if (entry != null) {
                 App.updateQueueEntry(entry.copy(tagIds = p.tagIds, wifiOnly = true, holdForReview = false))
             } else {
                 App.enqueueUpload(
-                    PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true, createdAt = System.currentTimeMillis())
+                    PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
                 )
             }
             App.toast("Waiting for Wi-Fi")
@@ -149,7 +148,7 @@ class MainViewModel : ViewModel() {
                     App.updateQueueEntry(entry.copy(tagIds = tagIds, wifiOnly = false, holdForReview = false))
                 } else {
                     App.enqueueIfAbsent(
-                        PendingUpload(path = path, tagIds = tagIds, createdAt = System.currentTimeMillis())
+                        PendingUpload(path = path, tagIds = tagIds)
                     )
                 }
                 try {
@@ -202,7 +201,7 @@ class MainActivity : ComponentActivity() {
             else App.toast("Microphone permission is required")
         }
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         App.init(application)
         SelfUpdate.registerStatusReceiver(this)

@@ -3,7 +3,6 @@ package dev.kalebjs.speakr.recorder
 import android.app.Application
 import android.content.ContentValues
 import android.content.Context
-import android.media.MediaRecorder
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.lifecycle.LiveData
@@ -22,7 +21,6 @@ data class Tag(val id: Long, val name: String, val color: String? = null)
 data class PendingUpload(
     val path: String,
     val tagIds: List<Long>,
-    val createdAt: Long,
     val attempts: Int = 0,
     val lastAttemptAt: Long = 0,
     /** Wait for an unmetered network before this upload is allowed to run. */
@@ -40,8 +38,6 @@ object App {
     val paused = MutableLiveData(false)
     private val _elapsed = MutableLiveData(0L)
     val elapsed: LiveData<Long> = _elapsed
-    private val _amplitude = MutableLiveData(0)
-    val amplitude: LiveData<Int> = _amplitude
     private val _level = MutableLiveData(0.0)
     val level: LiveData<Double> = _level
     private val _transcript = MutableLiveData("")
@@ -82,7 +78,6 @@ object App {
         loadTagsCache()
         refreshPendingCount()
         NetworkMonitor.watchUnmetered(app) {
-            wifiWaiting = false
             UploadWorker.kick()
         }
     }
@@ -183,13 +178,6 @@ object App {
     @Volatile
     var sendArmed: Boolean = false
 
-    /**
-     * True while at least one queued recording is parked for Wi-Fi.
-     * Cleared when the network callback (or a manual send) drains it.
-     */
-    @Volatile
-    var wifiWaiting: Boolean = false
-
     private val tagsCacheFile: File
         get() = File(context.filesDir, "tags_cache.json")
 
@@ -219,8 +207,6 @@ object App {
     fun resetClock() {
         _elapsed.postValue(0)
     }
-
-    fun onAmplitude(peak: Int) = _amplitude.postValue(peak)
 
     fun onLevel(rms: Double) = _level.postValue(rms)
 

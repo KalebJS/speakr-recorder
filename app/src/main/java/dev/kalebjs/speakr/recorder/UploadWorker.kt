@@ -41,7 +41,7 @@ object UploadWorker {
                 App.removeQueued(item.path)
                 continue
             }
-            // Backoff: 1m, 5m, 25m, then every 30m, up to 10 attempts
+            // Backoff: 2m, 4m, 8m, 16m, then capped at 30m, up to 10 attempts
             if (item.attempts > 0) {
                 val backoffMs = minOf(60_000L * (1L shl minOf(item.attempts, 5)), 30L * 60_000L)
                 if (now - item.lastAttemptAt < backoffMs) continue
