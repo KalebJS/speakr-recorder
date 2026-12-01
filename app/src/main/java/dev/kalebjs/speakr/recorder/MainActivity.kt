@@ -6,10 +6,12 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -240,11 +242,16 @@ class MainActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         SelfUpdate.registerStatusReceiver(this)
         setContent {
             SpeakrTheme {
-                Root()
+                // targetSdk 36 draws edge-to-edge by default; keep content out
+                // from under the status bar, cutout, and gesture navigation.
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+                    Root()
+                }
             }
         }
     }
