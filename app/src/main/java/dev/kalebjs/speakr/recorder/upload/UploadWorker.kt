@@ -7,7 +7,6 @@ import dev.kalebjs.speakr.recorder.net.isUnrecoverable
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
 
-import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
 import dev.kalebjs.speakr.recorder.upload.KickGate
 import dev.kalebjs.speakr.recorder.upload.QueuePolicy

@@ -15,7 +15,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
-fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
+fun SetupScreen(
+    vm: MainViewModel,
+    onDone: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val settings by App.settings.state.collectAsStateWithLifecycle()
     var url by remember { mutableStateOf(settings.serverUrl) }
     var token by remember { mutableStateOf(settings.apiToken) }
@@ -25,7 +30,7 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
     val testError = vm.testError.value
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
