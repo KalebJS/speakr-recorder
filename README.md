@@ -39,6 +39,15 @@ Run the full check suite before pushing:
 ./gradlew ktlintCheck detekt lint test assembleDebug
 ```
 
+Kotlin style is ktlint's `intellij_idea` profile with 4-space indent and a
+120-column limit; Compose wildcard imports are allowed. `./gradlew ktlintFormat`
+applies the formatter.
+
+Lint and detekt start from checked-in baselines (`app/lint-baseline.xml`,
+`app/detekt-baseline.xml`). Update a baseline explicitly only when you have
+reviewed the remaining findings (`:app:updateLintBaseline`, `detektBaseline`)
+and keep that diff in its own commit; do not regenerate one to hide new issues.
+
 CI runs the same command and publishes the debug APK as an artifact. Pushing a
 `v*` tag creates a GitHub release with `app-debug.apk` attached, which is the
 asset the in-app updater looks for.
