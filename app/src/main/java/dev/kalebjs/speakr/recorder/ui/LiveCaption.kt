@@ -1,7 +1,6 @@
 package dev.kalebjs.speakr.recorder.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
@@ -11,9 +10,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kalebjs.speakr.recorder.App
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 private const val LIVE_CAPTION_WORDS = 14
+private val WHITESPACE = Regex("\\s+")
 
 /**
  * Live transcription caption between the waveform and the record button: the
@@ -21,15 +24,32 @@ private const val LIVE_CAPTION_WORDS = 14
  * words progressively faded (1.0 → 0.55 → 0.3 → 0.16), like a live caption.
  * Collapses to nothing when idle or when transcription is unavailable.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LiveCaption(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    // Collected here so transcript updates recompose only the caption.
+    val transcript by App.recorder.state
+        .map { it.transcript }
+        .distinctUntilChanged()
+        .collectAsStateWithLifecycle("")
+    LiveCaptionContent(
+        transcript = transcript,
+        visible = visible,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LiveCaptionContent(
     transcript: String,
     visible: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val words = remember(transcript) {
-        transcript.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        transcript.trim().split(WHITESPACE).filter { it.isNotEmpty() }
     }
     AnimatedVisibility(
         visible = visible && words.isNotEmpty(),
@@ -66,4 +86,3 @@ internal fun LiveCaption(
         }
     }
 }
-

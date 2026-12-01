@@ -8,12 +8,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import dev.kalebjs.speakr.recorder.App
+import kotlin.math.sqrt
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
+/**
+ * Live level history for the waveform. Collects the (fast-changing) level here
+ * rather than in [RecordScreen] so audio samples only invalidate this canvas,
+ * not the timer, caption, button, and update banner around it.
+ */
 @Composable
 internal fun LiveWaveform(
+    active: Boolean,
+    pendingPath: String?,
+    modifier: Modifier = Modifier,
+) {
+    val levels = remember { mutableStateListOf<Float>() }
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        App.recorder.state
+            .map { it.level }
+            .distinctUntilChanged()
+            .collect { lvl ->
+                // Perceptual boost: sqrt makes quiet speech visible.
+                val norm = sqrt(lvl.coerceIn(0.0, 1.0)).coerceAtLeast(0.06)
+                levels.add(norm.toFloat())
+                while (levels.size > BARS) levels.removeAt(0)
+            }
+    }
+    // Clear bars when the recording is fully consumed (sent/discarded). When
+    // paused the session still exists, so the bars stay put.
+    LaunchedEffect(active, pendingPath) {
+        if (!active && pendingPath == null) levels.clear()
+    }
+    Waveform(levels = levels, active = active, modifier = modifier)
+}
+
+@Composable
+private fun Waveform(
     levels: List<Float>,
     active: Boolean,
     modifier: Modifier = Modifier,
@@ -25,7 +59,7 @@ internal fun LiveWaveform(
             .fillMaxWidth()
             .height(56.dp)
     ) {
-        val n = 48
+        val n = BARS
         val gap = 3.dp.toPx()
         val barW = (size.width - gap * (n - 1)) / n
         if (!active && levels.isEmpty()) {
@@ -56,3 +90,4 @@ internal fun LiveWaveform(
     }
 }
 
+private const val BARS = 48

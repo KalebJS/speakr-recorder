@@ -20,8 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +33,6 @@ import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.update.UpdateInfo
 import dev.kalebjs.speakr.recorder.update.UpdatePhase
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
-import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -49,12 +46,16 @@ fun RecordScreen(
     onStartRecording: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val recState by App.recorder.state.collectAsStateWithLifecycle()
-    val recording = recState.recording
-    val paused = recState.paused
-    val elapsed = recState.elapsedSeconds
-    val transcript = recState.transcript
-    val pendingPath = recState.pendingPath
+    // Only structural recording state is read here. Elapsed, level, and
+    // transcript are collected by the leaf composables that display them, so
+    // a new waveform bar does not recompose the whole screen.
+    val screen by App.recorder.state
+        .map { ScreenState(it.recording, it.paused, it.pendingPath) }
+        .distinctUntilChanged()
+        .collectAsStateWithLifecycle(ScreenState())
+    val recording = screen.recording
+    val paused = screen.paused
+    val pendingPath = screen.pendingPath
     val queue by App.queue.entries.collectAsStateWithLifecycle()
     val pendingCount = queue.size
     val uploading = vm.uploadingPath.value != null
@@ -140,25 +141,10 @@ fun RecordScreen(
         }
     }
 
-    // Live level history for the waveform. Uses true PCM RMS fed by the capture
-    // thread; only level changes append a bar, not every state update.
-    val levels = remember { mutableStateListOf<Float>() }
-    LaunchedEffect(recording, paused) {
-        if (!recording || paused) return@LaunchedEffect
-        App.recorder.state
-            .map { it.level }
-            .distinctUntilChanged()
-            .collect { lvl ->
-                // Perceptual boost: sqrt makes quiet speech visible.
-                val norm = sqrt(lvl.coerceIn(0.0, 1.0)).coerceAtLeast(0.06)
-                levels.add(norm.toFloat())
-                while (levels.size > 48) levels.removeAt(0)
-            }
-    }
-    // Clear bars + clock when the recording is fully consumed (sent/discarded).
+    // Reset the clock when the recording is fully consumed (sent/discarded).
+    // The waveform clears its own bar history on the same transition.
     LaunchedEffect(recording, pendingPath) {
         if (!recording && pendingPath == null) {
-            levels.clear()
             App.recorder.resetClockAndLevel()
         }
     }
@@ -168,9 +154,6 @@ fun RecordScreen(
             MainLayout(
                 recording = recording,
                 paused = paused,
-                elapsed = elapsed,
-                levels = levels,
-                transcript = transcript,
                 pendingPath = pendingPath,
                 pendingCount = pendingCount,
                 updateInfo = updateInfo,
@@ -248,7 +231,6 @@ fun RecordScreen(
                     uploading = uploading,
                     path = pendingPath,
                     tags = tags,
-                    elapsed = elapsed,
                     onSubmit = { ids ->
                         pendingPath?.let { p ->
                             if (!recording) {
@@ -470,13 +452,31 @@ fun RecordScreen(
 
 }
 
+/** Structural state only; fast-changing fields are collected lower in the tree. */
+private data class ScreenState(
+    val recording: Boolean = false,
+    val paused: Boolean = false,
+    val pendingPath: String? = null,
+)
+
+@Composable
+private fun ElapsedText(modifier: Modifier = Modifier) {
+    val elapsed by App.recorder.state
+        .map { it.elapsedSeconds }
+        .distinctUntilChanged()
+        .collectAsStateWithLifecycle(0L)
+    Text(
+        text = formatElapsed(elapsed),
+        style = MaterialTheme.typography.displayMedium,
+        fontFamily = FontFamily.Monospace,
+        modifier = modifier
+    )
+}
+
 @Composable
 private fun MainLayout(
     recording: Boolean,
     paused: Boolean,
-    elapsed: Long,
-    levels: List<Float>,
-    transcript: String,
     pendingPath: String?,
     pendingCount: Int,
     updateInfo: UpdateInfo?,
@@ -524,18 +524,14 @@ private fun MainLayout(
                     )
                     Spacer(Modifier.width(10.dp))
                 }
-                Text(
-                    text = formatElapsed(elapsed),
-                    style = MaterialTheme.typography.displayMedium,
-                    fontFamily = FontFamily.Monospace
-                )
+                ElapsedText()
             }
             Spacer(Modifier.height(32.dp))
-            LiveWaveform(levels = levels, active = recording && !paused)
-            LiveCaption(
-                transcript = transcript,
-                visible = recording && !paused
+            LiveWaveform(
+                active = recording && !paused,
+                pendingPath = pendingPath
             )
+            LiveCaption(visible = recording && !paused)
             UpdateBannerCard(
                 update = updateInfo,
                 onUpdate = {

@@ -15,7 +15,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.data.Tag
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun SubmissionDrawer(
@@ -24,12 +28,15 @@ internal fun SubmissionDrawer(
     uploading: Boolean,
     path: String?,
     tags: List<Tag>,
-    elapsed: Long,
     onSubmit: (List<Long>) -> Unit,
     onDiscard: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val elapsed by App.recorder.state
+        .map { it.elapsedSeconds }
+        .distinctUntilChanged()
+        .collectAsStateWithLifecycle(0L)
     val selected = remember { mutableStateListOf<Long>() }
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
