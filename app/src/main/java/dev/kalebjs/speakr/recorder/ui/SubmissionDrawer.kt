@@ -43,7 +43,8 @@ internal fun SubmissionDrawer(
             .map { it.elapsedSeconds }
             .distinctUntilChanged()
     }
-    val elapsed by elapsedFlow.collectAsStateWithLifecycle(0L)
+    val initialElapsed = remember { App.recorder.state.value.elapsedSeconds }
+    val elapsed by elapsedFlow.collectAsStateWithLifecycle(initialElapsed)
     // Keyed on the recording so selections never leak between sessions, while
     // surviving rotation for the session they belong to.
     var selected by rememberSaveable(path) { mutableStateOf(emptyList<Long>()) }

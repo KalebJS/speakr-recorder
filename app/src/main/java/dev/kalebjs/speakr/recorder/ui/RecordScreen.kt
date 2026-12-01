@@ -36,9 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
-import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.MainViewModel
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.audio.RecorderService
+import dev.kalebjs.speakr.recorder.audio.RecordingState
 import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.update.UpdateInfo
@@ -62,10 +63,13 @@ fun RecordScreen(
     // a new waveform bar does not recompose the whole screen.
     val screenFlow = remember {
         App.recorder.state
-            .map { ScreenState(it.recording, it.paused, it.pendingPath) }
+            .map { it.toScreenState() }
             .distinctUntilChanged()
     }
-    val screen by screenFlow.collectAsStateWithLifecycle(ScreenState())
+    // Seed from the live state, not a default: on recreation (rotation) a
+    // transient idle snapshot would reset the clock and dismiss the drawer.
+    val initialScreen = remember { App.recorder.state.value.toScreenState() }
+    val screen by screenFlow.collectAsStateWithLifecycle(initialScreen)
     val recording = screen.recording
     val paused = screen.paused
     val pendingPath = screen.pendingPath
@@ -173,19 +177,6 @@ fun RecordScreen(
                 pendingPath = pendingPath,
                 pendingCount = pendingCount,
                 updateInfo = updateInfo,
-                onStartRecording = {
-                    when {
-                        pendingPath != null -> {
-                            // Continue the same session instead of blocking.
-                            ContextCompat.startForegroundService(
-                                App.context,
-                                Intent(App.context, RecorderService::class.java)
-                                    .setAction(RecorderService.ACTION_RESUME)
-                            )
-                        }
-                        else -> onStartRecording()
-                    }
-                },
                 onPrimaryButton = {
                     when {
                         recording && !paused -> ContextCompat.startForegroundService(
@@ -205,15 +196,6 @@ fun RecordScreen(
                         )
                         else -> onStartRecording()
                     }
-                },
-                onStopForSend = {
-                    // From paused, "stop to send" finishes the session and the
-                    // drawer's Send becomes enabled.
-                    ContextCompat.startForegroundService(
-                        App.context,
-                        Intent(App.context, RecorderService::class.java)
-                            .setAction(RecorderService.ACTION_STOP)
-                    )
                 },
                 onOpenSettings = onOpenSettings,
                 onOpenDrawer = { drawerOpen = true },
@@ -471,6 +453,9 @@ private data class ScreenState(
     val pendingPath: String? = null,
 )
 
+private fun RecordingState.toScreenState() =
+    ScreenState(recording = recording, paused = paused, pendingPath = pendingPath)
+
 @Composable
 private fun ElapsedText(modifier: Modifier = Modifier) {
     val elapsedFlow = remember {
@@ -478,7 +463,8 @@ private fun ElapsedText(modifier: Modifier = Modifier) {
             .map { it.elapsedSeconds }
             .distinctUntilChanged()
     }
-    val elapsed by elapsedFlow.collectAsStateWithLifecycle(0L)
+    val initialElapsed = remember { App.recorder.state.value.elapsedSeconds }
+    val elapsed by elapsedFlow.collectAsStateWithLifecycle(initialElapsed)
     Text(
         text = formatElapsed(elapsed),
         style = MaterialTheme.typography.displayMedium,
@@ -494,113 +480,189 @@ private fun MainLayout(
     pendingPath: String?,
     pendingCount: Int,
     updateInfo: UpdateInfo?,
-    onStartRecording: () -> Unit,
     onPrimaryButton: () -> Unit,
-    onStopForSend: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenQueue: () -> Unit
 ) {
     val downloadingMessage = stringResource(R.string.record_update_downloading_toast)
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+        val landscape = maxWidth > maxHeight
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            if (pendingCount > 0) {
-                AssistChip(
-                    onClick = onOpenQueue,
-                    label = {
-                        Text(
-                            pluralStringResource(
-                                R.plurals.record_pending_chip,
-                                pendingCount,
-                                pendingCount
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (pendingCount > 0) {
+                    AssistChip(
+                        onClick = onOpenQueue,
+                        label = {
+                            Text(
+                                pluralStringResource(
+                                    R.plurals.record_pending_chip,
+                                    pendingCount,
+                                    pendingCount
+                                )
                             )
+                        }
+                    )
+                } else {
+                    Spacer(Modifier.width(8.dp))
+                }
+                IconButton(onClick = onOpenSettings) {
+                    Icon(
+                        Icons.Filled.Settings,
+                        contentDescription = stringResource(R.string.cd_open_settings)
+                    )
+                }
+            }
+
+            if (landscape) {
+                Row(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        TimerRow(recording = recording, paused = paused)
+                        Spacer(Modifier.height(24.dp))
+                        LiveWaveform(
+                            active = recording && !paused,
+                            pendingPath = pendingPath
+                        )
+                        LiveCaption(visible = recording && !paused)
+                        UpdateBannerCard(
+                            update = updateInfo,
+                            onUpdate = {
+                                UiEvents.emit(UiEvent.Toast(downloadingMessage))
+                                SelfUpdate.downloadAndInstall()
+                            },
+                            onDismiss = { SelfUpdate.dismiss() }
                         )
                     }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        RecordButton(
+                            recording = recording && !paused,
+                            paused = paused,
+                            onClick = onPrimaryButton
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        RecordStatus(
+                            recording = recording,
+                            paused = paused,
+                            pendingPath = pendingPath,
+                            pendingCount = pendingCount
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    TimerRow(recording = recording, paused = paused)
+                    Spacer(Modifier.height(32.dp))
+                    LiveWaveform(
+                        active = recording && !paused,
+                        pendingPath = pendingPath
+                    )
+                    LiveCaption(visible = recording && !paused)
+                    UpdateBannerCard(
+                        update = updateInfo,
+                        onUpdate = {
+                            UiEvents.emit(UiEvent.Toast(downloadingMessage))
+                            SelfUpdate.downloadAndInstall()
+                        },
+                        onDismiss = { SelfUpdate.dismiss() }
+                    )
+                    Spacer(Modifier.height(48.dp))
+                    RecordButton(
+                        recording = recording && !paused,
+                        paused = paused,
+                        onClick = onPrimaryButton
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    RecordStatus(
+                        recording = recording,
+                        paused = paused,
+                        pendingPath = pendingPath,
+                        pendingCount = pendingCount
+                    )
+                }
+            }
+
+            if (recording || pendingPath != null) {
+                DrawerHandle(
+                    onClick = onOpenDrawer,
+                    label = stringResource(
+                        if (recording) R.string.record_drawer_tags
+                        else R.string.record_drawer_review
+                    )
                 )
             } else {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.height(8.dp))
             }
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.cd_open_settings)
-                )
-            }
-        }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.weight(1f)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (recording && !paused) {
-                    Box(
-                        Modifier
-                            .size(10.dp)
-                            .background(MaterialTheme.colorScheme.error, CircleShape)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                }
-                ElapsedText()
-            }
-            Spacer(Modifier.height(32.dp))
-            LiveWaveform(
-                active = recording && !paused,
-                pendingPath = pendingPath
-            )
-            LiveCaption(visible = recording && !paused)
-            UpdateBannerCard(
-                update = updateInfo,
-                onUpdate = {
-                    UiEvents.emit(UiEvent.Toast(downloadingMessage))
-                    SelfUpdate.downloadAndInstall()
-                },
-                onDismiss = { SelfUpdate.dismiss() }
-            )
-            Spacer(Modifier.height(48.dp))
-            RecordButton(
-                recording = recording && !paused,
-                paused = paused,
-                onClick = onPrimaryButton
-            )
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = when {
-                    recording && !paused -> stringResource(R.string.record_status_recording)
-                    recording && paused -> stringResource(R.string.record_status_paused)
-                    pendingPath != null -> stringResource(R.string.record_status_review)
-                    pendingCount > 0 -> pluralStringResource(
-                        R.plurals.record_status_queued,
-                        pendingCount,
-                        pendingCount
-                    )
-                    else -> stringResource(R.string.record_tap_to_record)
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        if (recording || pendingPath != null) {
-            DrawerHandle(
-                onClick = onOpenDrawer,
-                label = stringResource(
-                    if (recording) R.string.record_drawer_tags else R.string.record_drawer_review
-                )
-            )
-        } else {
-            Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun TimerRow(
+    recording: Boolean,
+    paused: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (recording && !paused) {
+            Box(
+                Modifier
+                    .size(10.dp)
+                    .background(MaterialTheme.colorScheme.error, CircleShape)
+            )
+            Spacer(Modifier.width(10.dp))
+        }
+        ElapsedText()
+    }
+}
+
+@Composable
+private fun RecordStatus(
+    recording: Boolean,
+    paused: Boolean,
+    pendingPath: String?,
+    pendingCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = when {
+            recording && !paused -> stringResource(R.string.record_status_recording)
+            recording && paused -> stringResource(R.string.record_status_paused)
+            pendingPath != null -> stringResource(R.string.record_status_review)
+            pendingCount > 0 -> pluralStringResource(
+                R.plurals.record_status_queued,
+                pendingCount,
+                pendingCount
+            )
+            else -> stringResource(R.string.record_tap_to_record)
+        },
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+    )
 }
 
 @Composable

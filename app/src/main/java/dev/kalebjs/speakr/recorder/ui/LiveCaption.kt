@@ -36,7 +36,8 @@ internal fun LiveCaption(
             .map { it.transcript }
             .distinctUntilChanged()
     }
-    val transcript by transcriptFlow.collectAsStateWithLifecycle("")
+    val initialTranscript = remember { App.recorder.state.value.transcript }
+    val transcript by transcriptFlow.collectAsStateWithLifecycle(initialTranscript)
     LiveCaptionContent(
         transcript = transcript,
         visible = visible,
