@@ -49,6 +49,17 @@ internal object LucideIcons {
         icon("ChevronDown", "m6 9 6 6 6-6")
     }
 
+    val trash: ImageVector by lazy {
+        icon(
+            "Trash2",
+            "M3 6h18",
+            "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+            "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+            "M10 11v6",
+            "M14 11v6",
+        )
+    }
+
     private fun icon(name: String, vararg paths: String): ImageVector {
         val builder = ImageVector.Builder(
             name = name,

@@ -107,6 +107,7 @@
     <string name="drawer_finish_and_send">Finish &amp; send to Speakr</string>
     <string name="drawer_send">Send to Speakr</string>
     <string name="drawer_discard">Discard recording</string>
+    <string name="drawer_slide_to_discard">Slide to discard</string>
     <string name="drawer_no_tags">No tags available — they sync when your server is reachable. You can still send without a tag.</string>
 
     <!-- Setup -->

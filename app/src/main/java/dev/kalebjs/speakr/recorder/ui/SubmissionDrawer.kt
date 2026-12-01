@@ -145,16 +145,11 @@ private fun SubmissionDrawerContent(
                 )
             }
         }
-        OutlinedButton(
-            onClick = onDiscard,
+        SlideToDiscard(
             enabled = enabled && !uploading && (!recording || paused),
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-        ) {
-            Text(
-                stringResource(R.string.drawer_discard),
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+            onDiscard = onDiscard,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
