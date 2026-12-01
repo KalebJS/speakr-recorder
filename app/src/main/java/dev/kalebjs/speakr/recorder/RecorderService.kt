@@ -16,6 +16,7 @@ import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date

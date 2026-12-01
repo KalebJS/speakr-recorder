@@ -1,5 +1,9 @@
 package dev.kalebjs.speakr.recorder
 
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.net.SpeakrApi
+import dev.kalebjs.speakr.recorder.net.SpeakrException
+import dev.kalebjs.speakr.recorder.net.isUnrecoverable
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
 import dev.kalebjs.speakr.recorder.upload.KickGate
 import dev.kalebjs.speakr.recorder.upload.QueuePolicy
@@ -52,7 +56,7 @@ object UploadWorker {
                 App.removeQueued(item.path)
                 file.delete()
                 App.toast("Sent to Speakr")
-            } catch (e: Exception) {
+            } catch (e: SpeakrException) {
                 val updated = QueueTransition.afterFailure(item, now)
                 // Always persist the attempt. Persisting only the retry case was
                 // the bug: the terminal entry stayed at attempts = 9, so it was
@@ -68,12 +72,16 @@ object UploadWorker {
                         }
                     )
                 }
-                // Server unreachable: stop hammering, retry on next kick
-                if (e.message?.contains("Server error 5", ignoreCase = true) == true ||
-                    e.message?.contains("timeout", ignoreCase = true) == true ||
-                    e.message?.contains("Unable to resolve", ignoreCase = true) == true ||
-                    e.message?.contains("Failed to connect", ignoreCase = true) == true
-                ) break
+                // 401 needs a new token; 5xx/transport failures mean the server
+                // is unreachable right now. Stop the drain and retry on the
+                // next kick instead of hammering every entry in the queue.
+                if (e is SpeakrException.Unauthorized) {
+                    App.uploadFailure.postValue("Upload rejected — check your API token in Settings")
+                }
+                if (e.isUnrecoverable) break
+            } catch (e: Exception) {
+                // Unexpected local failure: record the attempt and keep going.
+                App.updateQueueEntry(QueueTransition.afterFailure(item, now))
             } finally {
                 App.releaseSend(item.path)
             }

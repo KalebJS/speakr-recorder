@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
 fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {

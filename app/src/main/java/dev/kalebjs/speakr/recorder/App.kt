@@ -9,28 +9,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.data.UploadQueueFile
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-
-@Serializable
-data class Tag(val id: Long, val name: String, val color: String? = null)
-
-@Serializable
-data class PendingUpload(
-    val path: String,
-    val tagIds: List<Long>,
-    val attempts: Int = 0,
-    val lastAttemptAt: Long = 0,
-    /** Wait for an unmetered network before this upload is allowed to run. */
-    val wifiOnly: Boolean = false,
-    /** Parked for user review (standalone stop) — never auto-uploaded. */
-    val holdForReview: Boolean = false,
-    /** Retry budget exhausted — only an explicit send may revive it. */
-    val abandoned: Boolean = false
-)
 
 /** Process-wide singleton state bus between UI, service, and queue. */
 object App {

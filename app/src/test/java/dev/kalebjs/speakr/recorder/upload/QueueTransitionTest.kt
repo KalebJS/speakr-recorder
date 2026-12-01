@@ -1,6 +1,6 @@
 package dev.kalebjs.speakr.recorder.upload
 
-import dev.kalebjs.speakr.recorder.PendingUpload
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

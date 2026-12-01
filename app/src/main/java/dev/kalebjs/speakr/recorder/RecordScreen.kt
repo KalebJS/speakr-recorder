@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.data.Tag
 import androidx.compose.runtime.livedata.observeAsState
 import dev.kalebjs.speakr.recorder.ui.blockTouches
 import dev.kalebjs.speakr.recorder.ui.formatElapsed

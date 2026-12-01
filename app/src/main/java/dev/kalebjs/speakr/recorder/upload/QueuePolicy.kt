@@ -1,6 +1,6 @@
 package dev.kalebjs.speakr.recorder.upload
 
-import dev.kalebjs.speakr.recorder.PendingUpload
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 
 /**
  * Pure eligibility rules for an automatic queue attempt. File existence and

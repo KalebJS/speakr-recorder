@@ -1,6 +1,6 @@
 package dev.kalebjs.speakr.recorder.data
 
-import dev.kalebjs.speakr.recorder.PendingUpload
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

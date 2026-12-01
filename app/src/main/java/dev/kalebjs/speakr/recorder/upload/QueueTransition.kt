@@ -1,6 +1,6 @@
 package dev.kalebjs.speakr.recorder.upload
 
-import dev.kalebjs.speakr.recorder.PendingUpload
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 
 /** Pure queue state transitions, kept separate from persistence for testing. */
 object QueueTransition {

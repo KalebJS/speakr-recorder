@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.net.SpeakrApi
+import dev.kalebjs.speakr.recorder.net.SpeakrException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -176,7 +179,7 @@ class MainViewModel : ViewModel() {
                     )
                 }
                 try {
-                    if (!App.isConfigured) throw SpeakrException("Not configured")
+                    if (!App.isConfigured) throw SpeakrException.NotConfigured()
                     SpeakrApi(App.serverUrl, App.apiToken).upload(File(path), tagIds)
                     App.removeQueued(path)
                     File(path).delete()
