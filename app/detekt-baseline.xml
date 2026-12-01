@@ -7,9 +7,15 @@
     <ID>CyclomaticComplexMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:UploadWorker.kt$UploadWorker$private suspend fun drain()</ID>
     <ID>EmptyFunctionBlock:LiveTranscriber.kt$LiveTranscriber.&lt;no name provided&gt;${}</ID>
-    <ID>FunctionNaming:LiveCaption.kt$@Composable internal fun LiveCaption(visible: Boolean, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:LiveCaption.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun LiveCaptionContent(transcript: String, visible: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveCaption.kt$@Composable internal fun LiveCaption(visible: Boolean, onOpenTranscript: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveCaption.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun LiveCaptionContent( transcript: String, visible: Boolean, onOpenTranscript: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable internal fun LiveTranscriptPage( recording: Boolean, paused: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun JumpToLatest(visible: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun LiveTranscriptPageContent( transcript: String, status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptBody(transcript: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptHeader(status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Preview(showBackground = true, heightDp = 640) @Composable private fun LiveTranscriptPagePreview()</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Composable internal fun LiveWaveform(active: Boolean, pendingPath: String?, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Composable private fun Waveform(levels: List&lt;Float&gt;, active: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
@@ -21,7 +27,7 @@
     <ID>FunctionNaming:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun DrawerHandle(onClick: () -&gt; Unit, label: String)</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun ElapsedText(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun RecordStatus( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun TimerRow(recording: Boolean, paused: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
@@ -33,12 +39,12 @@
     <ID>FunctionNaming:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
     <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -&gt; Unit)</ID>
     <ID>InstanceOfCheckForException:UploadWorker.kt$UploadWorker$e is SpeakrException.Unauthorized</ID>
-    <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
     <ID>LongMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
     <ID>LongMethod:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LoopWithTooManyJumpStatements:RecorderService.kt$RecorderService$while</ID>
@@ -53,7 +59,6 @@
     <ID>MagicNumber:Installer.kt$Installer$100</ID>
     <ID>MagicNumber:Installer.kt$Installer$1024</ID>
     <ID>MagicNumber:Installer.kt$Installer$31</ID>
-    <ID>MagicNumber:Installer.kt$Installer$33</ID>
     <ID>MagicNumber:Installer.kt$Installer$60</ID>
     <ID>MagicNumber:Installer.kt$Installer$64</ID>
     <ID>MagicNumber:LiveCaption.kt$0.16f</ID>
@@ -113,6 +118,7 @@
     <ID>TooGenericExceptionCaught:UploadWorker.kt$UploadWorker$e: Exception</ID>
     <ID>TooManyFunctions:LiveTranscriber.kt$LiveTranscriber</ID>
     <ID>UnusedPrivateMember:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
+    <ID>UnusedPrivateMember:LiveTranscriptPage.kt$@Preview(showBackground = true, heightDp = 640) @Composable private fun LiveTranscriptPagePreview()</ID>
     <ID>UnusedPrivateMember:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
     <ID>UnusedPrivateMember:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
     <ID>UnusedPrivateMember:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
