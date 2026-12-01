@@ -18,8 +18,8 @@ android {
         applicationId = "dev.kalebjs.speakr.recorder"
         minSdk = 29
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.6.4"
+        versionCode = 13
+        versionName = "1.6.5"
     }
 
     buildTypes {

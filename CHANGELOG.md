@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.5](https://github.com/KalebJS/speakr-recorder/compare/v1.6.4...v1.6.5) (2026-12-01)
+
+### Bug Fixes
+
+* **ui:** stop the transcript page from cancelling button taps ([c10d512](https://github.com/KalebJS/speakr-recorder/commit/c10d512879d878e5c6e219f7acdbff1747e00e70))
+
 ## [1.6.4](https://github.com/KalebJS/speakr-recorder/compare/v1.6.3...v1.6.4) (2026-12-01)
 
 ### Bug Fixes
