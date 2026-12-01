@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -41,15 +41,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.MainViewModel
+import dev.kalebjs.speakr.recorder.audio.RecorderService
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.update.UpdateInfo
 import dev.kalebjs.speakr.recorder.update.UpdatePhase
-import dev.kalebjs.speakr.recorder.ui.UiEvents
+import dev.kalebjs.speakr.recorder.upload.UploadWorker
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.data.Tag
-import dev.kalebjs.speakr.recorder.ui.blockTouches
-import dev.kalebjs.speakr.recorder.ui.formatElapsed
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -482,97 +482,6 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
 }
 
 @Composable
-private fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Unit) {
-    val items by App.queue.entries.collectAsStateWithLifecycle()
-
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = onBack) { Text("← Back") }
-                Spacer(Modifier.weight(1f))
-                Text(
-                    if (onMetered) "On mobile data" else "On Wi-Fi",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text(
-                "Upload queue",
-                style = MaterialTheme.typography.headlineSmall
-            )
-            if (items.isEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                Text(
-                    "Nothing queued — recordings appear here until they're sent.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                items.forEach { item ->
-                    QueueItemCard(
-                        item = item,
-                        onMetered = onMetered,
-                        onSendNow = { vm.sendFromQueue(item.path) },
-                        onDelete = { vm.discard(item.path) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QueueItemCard(
-    item: PendingUpload,
-    onMetered: Boolean,
-    onSendNow: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val file = remember(item.path) { File(item.path) }
-    val sizeMb = if (file.exists()) file.length() / (1024.0 * 1024.0) else 0.0
-    val status = when {
-        item.abandoned -> "Failed — copy saved to Downloads"
-        item.wifiOnly && onMetered -> "Waiting for Wi-Fi"
-        item.attempts > 0 -> "Failed ${item.attempts}× — will retry"
-        item.holdForReview -> "Ready to review"
-        else -> "Queued"
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(16.dp)
-    ) {
-        Text(
-            file.name,
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            "$status · %.1f MB".format(sizeMb),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onSendNow) {
-                Text("Send now")
-            }
-            OutlinedButton(onClick = onDelete) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
-            }
-        }
-    }
-}
-
-@Composable
 private fun MainLayout(
     recording: Boolean,
     paused: Boolean,
@@ -695,102 +604,6 @@ private fun DrawerHandle(onClick: () -> Unit, label: String) {
 }
 
 @Composable
-private fun LiveWaveform(levels: List<Float>, active: Boolean) {
-    val barColor = if (active) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.surfaceVariant
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-    ) {
-        val n = 48
-        val gap = 3.dp.toPx()
-        val barW = (size.width - gap * (n - 1)) / n
-        if (!active && levels.isEmpty()) {
-            val cy = size.height / 2
-            repeat(n) { i ->
-                val x = i * (barW + gap)
-                drawRoundRect(
-                    color = barColor,
-                    topLeft = Offset(x, cy - 1.dp.toPx()),
-                    size = Size(barW, 2.dp.toPx()),
-                    cornerRadius = CornerRadius(2.dp.toPx())
-                )
-            }
-        } else {
-            val start = (n - levels.size).coerceAtLeast(0)
-            levels.forEachIndexed { i, v ->
-                val slot = start + i
-                val x = slot * (barW + gap)
-                val h = (size.height * v).coerceAtLeast(6.dp.toPx())
-                drawRoundRect(
-                    color = barColor,
-                    topLeft = Offset(x, (size.height - h) / 2),
-                    size = Size(barW, h),
-                    cornerRadius = CornerRadius(barW / 2)
-                )
-            }
-        }
-    }
-}
-
-/** Words shown in the live caption; older words are clipped off. */
-private const val LIVE_CAPTION_WORDS = 14
-
-/**
- * Live transcription caption between the waveform and the record button: the
- * newest ~14 words of the rolling transcript, newest at full opacity and older
- * words progressively faded (1.0 → 0.55 → 0.3 → 0.16), like a live caption.
- * Collapses to nothing when idle or when transcription is unavailable.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LiveCaption(transcript: String, visible: Boolean) {
-    val words = remember(transcript) {
-        transcript.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-    }
-    AnimatedVisibility(
-        visible = visible && words.isNotEmpty(),
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            val start = (words.size - LIVE_CAPTION_WORDS).coerceAtLeast(0)
-            val color = MaterialTheme.colorScheme.onSurfaceVariant
-            val style = MaterialTheme.typography.bodyLarge
-            for (i in start until words.size) {
-                val age = words.size - 1 - i // 0 = newest word
-                val alpha = when {
-                    age == 0 -> 1f
-                    age == 1 -> 0.55f
-                    age == 2 -> 0.3f
-                    else -> 0.16f
-                }
-                Text(
-                    text = words[i],
-                    style = style,
-                    color = color,
-                    modifier = Modifier
-                        .alpha(alpha)
-                        .padding(horizontal = 3.dp)
-                )
-            }
-        }
-    }
-}
-
-/**
- * Subtle Material 3 banner card for an available GitHub release: tag label,
- * Update button, and an X to dismiss for the current session. Rendered
- * between the live caption and the record button.
- */
-@Composable
 private fun UpdateBannerCard(
     update: UpdateInfo?,
     onUpdate: () -> Unit,
@@ -826,185 +639,6 @@ private fun UpdateBannerCard(
     }
 }
 
-@Composable
-private fun RecordButton(recording: Boolean, paused: Boolean, onClick: () -> Unit) {
-    val size by animateFloatAsState(
-        targetValue = if (recording && !paused) 84f else 96f,
-        animationSpec = tween(250), label = "size"
-    )
-    val color by animateColorAsState(
-        targetValue = when {
-            recording && !paused -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.primary
-        },
-        animationSpec = tween(250), label = "color"
-    )
-    Box(
-        modifier = Modifier
-            .size(size.dp)
-            .semantics {
-                contentDescription = when {
-                    recording && !paused -> "Pause recording"
-                    paused -> "Resume recording"
-                    else -> "Start recording"
-                }
-            }
-            .background(color, CircleShape)
-            .border(4.dp, MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        when {
-            // Recording: white square = pause glyph
-            recording && !paused -> Box(
-                Modifier
-                    .size(24.dp)
-                    .background(MaterialTheme.colorScheme.onError, RoundedCornerShape(5.dp))
-            )
-            // Paused: revert to the original record-style circle; the text
-            // underneath ("Paused — tap to resume") carries the state.
-            paused || (!recording) -> Box(
-                Modifier
-                    .size(34.dp)
-                    .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SubmissionDrawer(
-    recording: Boolean,
-    paused: Boolean,
-    uploading: Boolean,
-    path: String?,
-    tags: List<Tag>,
-    elapsed: Long,
-    onSubmit: (List<Long>) -> Unit,
-    onDiscard: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val selected = remember { mutableStateListOf<Long>() }
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (recording && !paused) {
-                Box(
-                    Modifier
-                        .size(10.dp)
-                        .background(MaterialTheme.colorScheme.error, CircleShape)
-                )
-                Spacer(Modifier.width(10.dp))
-            }
-            Text(
-                when {
-                    recording && !paused -> "Recording… ${formatElapsed(elapsed)}"
-                    recording && paused -> "Paused — ${formatElapsed(elapsed)}"
-                    else -> "Ready to send"
-                },
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-
-        Text(
-            when {
-                recording && !paused -> "Recording continues in the background. Pause or stop it to enable sending."
-                recording && paused -> "Recording is paused. Sending will finish the session and upload."
-                uploading -> "Uploading…"
-                else -> "Pick one or more tags (optional), then send to your Speakr."
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        TagChipRow(
-            tags = tags,
-            selected = selected,
-            onToggle = { tag ->
-                if (selected.contains(tag.id)) selected.remove(tag.id) else selected.add(tag.id)
-            }
-        )
-
-        Button(
-            onClick = { onSubmit(selected.toList()) },
-            enabled = path != null && !uploading && (!recording || paused),
-            modifier = Modifier.fillMaxWidth().height(52.dp)
-        ) {
-            if (uploading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-                Spacer(Modifier.width(12.dp))
-                Text("Uploading…")
-            } else {
-                Text(
-                    when {
-                        recording && !paused -> "Stop recording to send"
-                        recording && paused -> "Finish & send to Speakr"
-                        else -> "Send to Speakr"
-                    }
-                )
-            }
-        }
-        OutlinedButton(
-            onClick = onDiscard,
-            enabled = path != null && !uploading && (!recording || paused),
-            modifier = Modifier.fillMaxWidth().height(48.dp)
-        ) {
-            Text("Discard recording", color = MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
-/** Flowing chip layout — wraps naturally, no ragged fixed rows. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TagChipRow(
-    tags: List<Tag>,
-    selected: MutableList<Long>,
-    onToggle: (Tag) -> Unit
-) {
-    if (tags.isEmpty()) {
-        Text(
-            "No tags available — they sync when your server is reachable. You can still send without a tag.",
-            style = MaterialTheme.typography.bodySmall
-        )
-        return
-    }
-    androidx.compose.foundation.layout.FlowRow {
-        tags.forEach { tag ->
-            val isSel = selected.contains(tag.id)
-            val bg = if (isSel) parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.surfaceVariant
-            val fg = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-            Box(
-                modifier = Modifier
-                    .padding(end = 8.dp, bottom = 8.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(bg)
-                    .clickable { onToggle(tag) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            ) {
-                Text(tag.name, color = fg, fontSize = 14.sp)
-            }
-        }
-    }
-}
-
-private fun parseTagColor(hex: String?): Color? {
-    if (hex == null || !hex.startsWith("#") || hex.length < 7) return null
-    return try {
-        Color(android.graphics.Color.parseColor(hex))
-    } catch (_: Exception) {
-        null
-    }
-}
-
-/** Open this app's system settings page (permission recovery). */
 private fun openAppSettings() {
     runCatching {
         val ctx = App.context

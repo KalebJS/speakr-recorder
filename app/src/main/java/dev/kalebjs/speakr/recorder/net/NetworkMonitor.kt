@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.net
 
 import android.content.Context
 import android.net.ConnectivityManager

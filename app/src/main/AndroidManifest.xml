@@ -28,7 +28,7 @@
         </activity>
 
         <service
-            android:name=".RecorderService"
+            android:name=".audio.RecorderService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
     </application>

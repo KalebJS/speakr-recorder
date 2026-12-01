@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

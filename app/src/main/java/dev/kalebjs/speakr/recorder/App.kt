@@ -11,6 +11,8 @@ import dev.kalebjs.speakr.recorder.data.SettingsRepository
 import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.data.UploadQueueFile
 import dev.kalebjs.speakr.recorder.data.UploadQueueRepository
+import dev.kalebjs.speakr.recorder.net.NetworkMonitor
+import dev.kalebjs.speakr.recorder.upload.UploadWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

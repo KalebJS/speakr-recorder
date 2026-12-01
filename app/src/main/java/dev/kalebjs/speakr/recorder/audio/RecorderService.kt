@@ -1,4 +1,10 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.audio
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.MainActivity
+import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.ui.UiEvents
+import dev.kalebjs.speakr.recorder.upload.UploadWorker
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,9 +22,6 @@ import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
-import dev.kalebjs.speakr.recorder.data.PendingUpload
-import dev.kalebjs.speakr.recorder.ui.UiEvent
-import dev.kalebjs.speakr.recorder.ui.UiEvents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File

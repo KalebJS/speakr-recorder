@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.audio
 
 import android.content.Context
 import android.content.Intent

@@ -1,4 +1,6 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.ui
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.MainViewModel
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

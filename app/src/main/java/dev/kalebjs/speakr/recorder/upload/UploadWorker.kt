@@ -1,11 +1,13 @@
-package dev.kalebjs.speakr.recorder
-
-import dev.kalebjs.speakr.recorder.data.PendingUpload
+package dev.kalebjs.speakr.recorder.upload
+import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
 import dev.kalebjs.speakr.recorder.net.isUnrecoverable
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
+
+import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
 import dev.kalebjs.speakr.recorder.upload.KickGate
 import dev.kalebjs.speakr.recorder.upload.QueuePolicy
