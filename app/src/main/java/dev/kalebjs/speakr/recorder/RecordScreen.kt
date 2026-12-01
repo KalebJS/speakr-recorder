@@ -209,17 +209,18 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
                 onOpenQueue = { queueOpen = true }
             )
 
+            if (queueOpen) {
+                QueueScreen(
+                    vm = vm,
+                    onMetered = onMetered,
+                    onBack = { queueOpen = false }
+                )
+            }
+
+            // Drawn last so it stays visible above the queue screen.
             SnackbarHost(
                 hostState = snackbar,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
-            )
-        }
-
-        if (queueOpen) {
-            QueueScreen(
-                vm = vm,
-                onMetered = onMetered,
-                onBack = { queueOpen = false }
             )
         }
 
@@ -462,14 +463,6 @@ private fun queueHasWifiOnly(): Boolean =
 @Composable
 private fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Unit) {
     val pendingCount by App.pendingCount.observeAsState(0)
-    val message by App.lastMessage.observeAsState()
-    val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(message) {
-        message?.let {
-            snackbar.showSnackbar(it)
-            App.lastMessage.postValue(null)
-        }
-    }
     // Reload on every count change; send-now/delete both change it.
     val items = remember(pendingCount, onMetered) { App.loadQueue().toList() }
 
