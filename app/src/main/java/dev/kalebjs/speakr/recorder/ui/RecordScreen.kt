@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -113,8 +114,8 @@ fun RecordScreen(
         }
     }
 
-    var drawerOpen by remember { mutableStateOf(false) }
-    var queueOpen by remember { mutableStateOf(false) }
+    var drawerOpen by rememberSaveable { mutableStateOf(false) }
+    var queueOpen by rememberSaveable { mutableStateOf(false) }
     var submitAfterStop by remember { mutableStateOf<List<Long>?>(null) }
 
     // Open the submission drawer automatically when a recording finishes.

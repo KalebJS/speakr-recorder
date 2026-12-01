@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +42,9 @@ internal fun SubmissionDrawer(
         .map { it.elapsedSeconds }
         .distinctUntilChanged()
         .collectAsStateWithLifecycle(0L)
-    val selected = remember { mutableStateListOf<Long>() }
+    // Keyed on the recording so selections never leak between sessions, while
+    // surviving rotation for the session they belong to.
+    var selected by rememberSaveable(path) { mutableStateOf(emptyList<Long>()) }
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -82,7 +85,7 @@ internal fun SubmissionDrawer(
             tags = tags,
             selected = selected,
             onToggle = { tag ->
-                if (selected.contains(tag.id)) selected.remove(tag.id) else selected.add(tag.id)
+                selected = if (tag.id in selected) selected - tag.id else selected + tag.id
             }
         )
 
@@ -127,7 +130,7 @@ internal fun SubmissionDrawer(
 @Composable
 private fun TagChipRow(
     tags: List<Tag>,
-    selected: MutableList<Long>,
+    selected: List<Long>,
     onToggle: (Tag) -> Unit
 ) {
     if (tags.isEmpty()) {

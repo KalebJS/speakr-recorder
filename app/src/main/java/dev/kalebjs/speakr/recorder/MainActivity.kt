@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
@@ -284,7 +285,7 @@ class MainActivity : ComponentActivity() {
     fun Root() {
         val settings by App.settings.state.collectAsStateWithLifecycle()
         val configured = settings.isConfigured
-        var showSettings by remember { mutableStateOf(!configured) }
+        var showSettings by rememberSaveable { mutableStateOf(!configured) }
 
         if (showSettings) {
             SetupScreen(
