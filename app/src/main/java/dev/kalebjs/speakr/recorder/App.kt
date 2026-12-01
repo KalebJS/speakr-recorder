@@ -27,7 +27,9 @@ data class PendingUpload(
     /** Wait for an unmetered network before this upload is allowed to run. */
     val wifiOnly: Boolean = false,
     /** Parked for user review (standalone stop) — never auto-uploaded. */
-    val holdForReview: Boolean = false
+    val holdForReview: Boolean = false,
+    /** Retry budget exhausted — only an explicit send may revive it. */
+    val abandoned: Boolean = false
 )
 
 /** Process-wide singleton state bus between UI, service, and queue. */

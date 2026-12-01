@@ -119,7 +119,15 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val entry = App.loadQueue().firstOrNull { it.path == p.path }
             if (entry != null) {
-                App.updateQueueEntry(entry.copy(tagIds = p.tagIds, wifiOnly = true, holdForReview = false))
+                App.updateQueueEntry(
+                    entry.copy(
+                        tagIds = p.tagIds,
+                        wifiOnly = true,
+                        holdForReview = false,
+                        abandoned = false,
+                        attempts = 0
+                    )
+                )
             } else {
                 App.enqueueUpload(
                     PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
@@ -145,7 +153,15 @@ class MainViewModel : ViewModel() {
                 // for immediate feedback. Queue + backoff still covers retries.
                 val entry = App.loadQueue().firstOrNull { it.path == path }
                 if (entry != null) {
-                    App.updateQueueEntry(entry.copy(tagIds = tagIds, wifiOnly = false, holdForReview = false))
+                    App.updateQueueEntry(
+                        entry.copy(
+                            tagIds = tagIds,
+                            wifiOnly = false,
+                            holdForReview = false,
+                            abandoned = false,
+                            attempts = 0
+                        )
+                    )
                 } else {
                     App.enqueueIfAbsent(
                         PendingUpload(path = path, tagIds = tagIds)

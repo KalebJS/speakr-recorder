@@ -1,5 +1,7 @@
 package dev.kalebjs.speakr.recorder
 
+import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
+import dev.kalebjs.speakr.recorder.upload.QueueTransition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,10 +43,10 @@ object UploadWorker {
                 App.removeQueued(item.path)
                 continue
             }
-            // Backoff: 2m, 4m, 8m, 16m, then capped at 30m, up to 10 attempts
+            // Abandoned entries never auto-retry; an explicit send revives them.
+            if (item.abandoned) continue
             if (item.attempts > 0) {
-                val backoffMs = minOf(60_000L * (1L shl minOf(item.attempts, 5)), 30L * 60_000L)
-                if (now - item.lastAttemptAt < backoffMs) continue
+                if (now - item.lastAttemptAt < BackoffPolicy.delayFor(item.attempts)) continue
             }
             // Metered-network gate: hold wifiOnly entries until Wi-Fi.
             if (item.wifiOnly && NetworkMonitor.isMetered(App.context)) continue
@@ -62,21 +64,20 @@ object UploadWorker {
                 file.delete()
                 App.toast("Sent to Speakr")
             } catch (e: Exception) {
-                val updated = item.copy(
-                    attempts = item.attempts + 1,
-                    lastAttemptAt = now
-                )
-                if (updated.attempts >= 10) {
+                val updated = QueueTransition.afterFailure(item, now)
+                // Always persist the attempt. Persisting only the retry case was
+                // the bug: the terminal entry stayed at attempts = 9, so it was
+                // retried forever, re-alerted, and copied to Downloads each pass.
+                App.updateQueueEntry(updated)
+                if (updated.abandoned) {
                     val savedName = App.saveRecordingToDownloads(item.path)
                     App.uploadFailure.postValue(
                         if (savedName != null) {
-                            "Upload failed after 10 attempts — a copy is saved in Downloads as \"$savedName\"."
+                            "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — a copy is saved in Downloads as \"$savedName\"."
                         } else {
-                            "Upload failed after 10 attempts — kept on device"
+                            "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — kept on device"
                         }
                     )
-                } else {
-                    App.updateQueueEntry(updated)
                 }
                 // Server unreachable: stop hammering, retry on next kick
                 if (e.message?.contains("Server error 5", ignoreCase = true) == true ||

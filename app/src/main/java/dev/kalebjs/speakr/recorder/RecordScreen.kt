@@ -524,6 +524,7 @@ private fun QueueItemCard(
     val file = remember(item.path) { File(item.path) }
     val sizeMb = if (file.exists()) file.length() / (1024.0 * 1024.0) else 0.0
     val status = when {
+        item.abandoned -> "Failed — copy saved to Downloads"
         item.wifiOnly && onMetered -> "Waiting for Wi-Fi"
         item.attempts > 0 -> "Failed ${item.attempts}× — will retry"
         item.holdForReview -> "Ready to review"
