@@ -21,15 +21,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -139,8 +137,11 @@ private fun TranscriptHeader(status: TranscriptStatus, onBack: () -> Unit, modif
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.action_back))
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = LucideIcons.arrowLeft,
+                    contentDescription = stringResource(R.string.action_back),
+                )
             }
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -255,7 +256,7 @@ private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifi
     ) {
         FilledTonalButton(onClick = onClick) {
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                imageVector = LucideIcons.chevronDown,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )

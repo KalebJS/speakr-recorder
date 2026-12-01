@@ -13,11 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
@@ -306,7 +301,7 @@ fun RecordScreen(
                     .padding(horizontal = 36.dp, vertical = 24.dp),
             ) {
                 Icon(
-                    Icons.Filled.Check,
+                    LucideIcons.check,
                     contentDescription = null,
                     modifier = Modifier.size(44.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -536,7 +531,7 @@ private fun MainLayout(
                 }
                 IconButton(onClick = onOpenSettings) {
                     Icon(
-                        Icons.Filled.Settings,
+                        LucideIcons.settings,
                         contentDescription = stringResource(R.string.cd_open_settings),
                     )
                 }
@@ -615,7 +610,6 @@ private fun MainLayout(
                         },
                         onDismiss = { SelfUpdate.dismiss() },
                     )
-                    Spacer(Modifier.height(48.dp))
                     RecordButton(
                         recording = recording && !paused,
                         paused = paused,
@@ -701,7 +695,7 @@ private fun DrawerHandle(onClick: () -> Unit, label: String) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
-                Icons.Filled.KeyboardArrowUp,
+                LucideIcons.chevronUp,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -746,7 +740,7 @@ private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -> Unit, onDismis
             }
             IconButton(onClick = onDismiss) {
                 Icon(
-                    Icons.Filled.Close,
+                    LucideIcons.x,
                     contentDescription = stringResource(R.string.cd_dismiss_update),
                 )
             }

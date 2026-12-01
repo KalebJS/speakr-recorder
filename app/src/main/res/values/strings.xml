@@ -8,7 +8,7 @@
     <string name="action_retry_now">Retry now</string>
     <string name="action_delete">Delete</string>
     <string name="action_send_now">Send now</string>
-    <string name="action_back">← Back</string>
+    <string name="action_back">Back</string>
     <string name="action_update">Update</string>
     <string name="action_not_now">Not now</string>
 
