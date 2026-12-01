@@ -26,10 +26,7 @@ private val WHITESPACE = Regex("\\s+")
  * Collapses to nothing when idle or when transcription is unavailable.
  */
 @Composable
-internal fun LiveCaption(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun LiveCaption(visible: Boolean, modifier: Modifier = Modifier) {
     // Collected here so transcript updates recompose only the caption.
     val transcriptFlow = remember {
         App.recorder.state
@@ -41,31 +38,27 @@ internal fun LiveCaption(
     LiveCaptionContent(
         transcript = transcript,
         visible = visible,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LiveCaptionContent(
-    transcript: String,
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun LiveCaptionContent(transcript: String, visible: Boolean, modifier: Modifier = Modifier) {
     val words = remember(transcript) {
         transcript.trim().split(WHITESPACE).filter { it.isNotEmpty() }
     }
     AnimatedVisibility(
         visible = visible && words.isNotEmpty(),
         enter = fadeIn(),
-        exit = fadeOut()
+        exit = fadeOut(),
     ) {
         FlowRow(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.Center,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             val start = (words.size - LIVE_CAPTION_WORDS).coerceAtLeast(0)
             val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -84,7 +77,7 @@ private fun LiveCaptionContent(
                     color = color,
                     modifier = Modifier
                         .alpha(alpha)
-                        .padding(horizontal = 3.dp)
+                        .padding(horizontal = 3.dp),
                 )
             }
         }
@@ -98,7 +91,7 @@ private fun LiveCaptionPreview() {
         LiveCaptionContent(
             transcript = "this is what a live caption looks like while you are recording",
             visible = true,
-            modifier = Modifier.padding(vertical = 24.dp)
+            modifier = Modifier.padding(vertical = 24.dp),
         )
     }
 }

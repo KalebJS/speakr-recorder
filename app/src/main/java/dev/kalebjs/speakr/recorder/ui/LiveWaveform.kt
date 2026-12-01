@@ -11,9 +11,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.kalebjs.speakr.recorder.App
-import kotlin.math.sqrt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.math.sqrt
 
 /**
  * Live level history for the waveform. Collects the (fast-changing) level here
@@ -21,11 +21,7 @@ import kotlinx.coroutines.flow.map
  * not the timer, caption, button, and update banner around it.
  */
 @Composable
-internal fun LiveWaveform(
-    active: Boolean,
-    pendingPath: String?,
-    modifier: Modifier = Modifier,
-) {
+internal fun LiveWaveform(active: Boolean, pendingPath: String?, modifier: Modifier = Modifier) {
     val levels = remember { mutableStateListOf<Float>() }
     LaunchedEffect(active) {
         if (!active) return@LaunchedEffect
@@ -48,17 +44,16 @@ internal fun LiveWaveform(
 }
 
 @Composable
-private fun Waveform(
-    levels: List<Float>,
-    active: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val barColor = if (active) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.surfaceVariant
+private fun Waveform(levels: List<Float>, active: Boolean, modifier: Modifier = Modifier) {
+    val barColor = if (active) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(56.dp),
     ) {
         val n = BARS
         val gap = 3.dp.toPx()
@@ -71,7 +66,7 @@ private fun Waveform(
                     color = barColor,
                     topLeft = Offset(x, cy - 1.dp.toPx()),
                     size = Size(barW, 2.dp.toPx()),
-                    cornerRadius = CornerRadius(2.dp.toPx())
+                    cornerRadius = CornerRadius(2.dp.toPx()),
                 )
             }
         } else {
@@ -84,7 +79,7 @@ private fun Waveform(
                     color = barColor,
                     topLeft = Offset(x, (size.height - h) / 2),
                     size = Size(barW, h),
-                    cornerRadius = CornerRadius(barW / 2)
+                    cornerRadius = CornerRadius(barW / 2),
                 )
             }
         }
@@ -100,7 +95,7 @@ private fun LiveWaveformPreview() {
         Waveform(
             levels = listOf(0.12f, 0.3f, 0.55f, 0.82f, 0.44f, 0.68f, 0.97f, 0.5f),
             active = true,
-            modifier = Modifier.padding(vertical = 24.dp)
+            modifier = Modifier.padding(vertical = 24.dp),
         )
     }
 }

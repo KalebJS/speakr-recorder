@@ -8,10 +8,10 @@ import dev.kalebjs.speakr.recorder.net.SpeakrException
 import dev.kalebjs.speakr.recorder.net.isUnrecoverable
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
-import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.io.File
 
 /**
  * Drains the upload queue in the background. Failed uploads stay queued and
@@ -72,16 +72,16 @@ object UploadWorker {
                                     R.plurals.upload_failed_after_saved,
                                     BackoffPolicy.MAX_ATTEMPTS,
                                     BackoffPolicy.MAX_ATTEMPTS,
-                                    savedName
+                                    savedName,
                                 )
                             } else {
                                 App.context.resources.getQuantityString(
                                     R.plurals.upload_failed_after_kept,
                                     BackoffPolicy.MAX_ATTEMPTS,
-                                    BackoffPolicy.MAX_ATTEMPTS
+                                    BackoffPolicy.MAX_ATTEMPTS,
                                 )
-                            }
-                        )
+                            },
+                        ),
                     )
                 }
                 // 401 needs a new token; 5xx/transport failures mean the server
@@ -89,7 +89,7 @@ object UploadWorker {
                 // next kick instead of hammering every entry in the queue.
                 if (e is SpeakrException.Unauthorized) {
                     UiEvents.emit(
-                        UiEvent.UploadFailed(App.context.getString(R.string.upload_rejected))
+                        UiEvent.UploadFailed(App.context.getString(R.string.upload_rejected)),
                     )
                 }
                 if (e.isUnrecoverable) break

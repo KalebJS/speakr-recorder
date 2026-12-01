@@ -16,10 +16,7 @@ data class UpdateInfo(val tag: String, val apkUrl: String)
  * and malformed payloads are logged and turned into null so the app never
  * crashes or spams the user.
  */
-class UpdateChecker(
-    private val client: OkHttpClient,
-    private val json: Json = Json { ignoreUnknownKeys = true },
-) {
+class UpdateChecker(private val client: OkHttpClient, private val json: Json = Json { ignoreUnknownKeys = true }) {
 
     /** Latest release newer than [currentVersion], or null. */
     fun latest(currentVersion: String, dismissedTag: String?): UpdateInfo? = try {

@@ -1,18 +1,15 @@
 package dev.kalebjs.speakr.recorder.upload
 
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Serializes [action] with a rerun flag. A kick that arrives while the action
  * is running is replayed once after it finishes; further kicks during the same
  * run are conflated. Safe to call from any thread.
  */
-internal class KickGate(
-    private val scope: CoroutineScope,
-    private val action: suspend () -> Unit,
-) {
+internal class KickGate(private val scope: CoroutineScope, private val action: suspend () -> Unit) {
 
     private val running = AtomicBoolean(false)
     private val rerun = AtomicBoolean(false)

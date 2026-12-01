@@ -19,43 +19,38 @@ import dev.kalebjs.speakr.recorder.data.PendingUpload
 import java.io.File
 
 @Composable
-internal fun QueueScreen(
-    vm: MainViewModel,
-    onMetered: Boolean,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val items by App.queue.entries.collectAsStateWithLifecycle()
 
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
                 Spacer(Modifier.weight(1f))
                 Text(
                     stringResource(
-                        if (onMetered) R.string.queue_on_mobile else R.string.queue_on_wifi
+                        if (onMetered) R.string.queue_on_mobile else R.string.queue_on_wifi,
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
                 stringResource(R.string.queue_title),
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall,
             )
             if (items.isEmpty()) {
                 Spacer(Modifier.height(32.dp))
                 Text(
                     stringResource(R.string.queue_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 items.forEach { item ->
@@ -63,7 +58,7 @@ internal fun QueueScreen(
                         item = item,
                         onMetered = onMetered,
                         onSendNow = { vm.sendFromQueue(item.path) },
-                        onDelete = { vm.discard(item.path) }
+                        onDelete = { vm.discard(item.path) },
                     )
                 }
             }
@@ -72,12 +67,7 @@ internal fun QueueScreen(
 }
 
 @Composable
-private fun QueueItemCard(
-    item: PendingUpload,
-    onMetered: Boolean,
-    onSendNow: () -> Unit,
-    onDelete: () -> Unit
-) {
+private fun QueueItemCard(item: PendingUpload, onMetered: Boolean, onSendNow: () -> Unit, onDelete: () -> Unit) {
     val file = remember(item.path) { File(item.path) }
     val size = remember(item.path) { formatSizeMb(if (file.exists()) file.length() else 0L) }
     val status = when {
@@ -92,17 +82,17 @@ private fun QueueItemCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         Text(
             file.name,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
         Spacer(Modifier.height(2.dp))
         Text(
             stringResource(R.string.queue_item_meta, status, size),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +102,7 @@ private fun QueueItemCard(
             OutlinedButton(onClick = onDelete) {
                 Text(
                     stringResource(R.string.action_delete),
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }
@@ -128,11 +118,11 @@ private fun QueueItemCardPreview() {
                 item = PendingUpload(
                     path = "/tmp/speakr-20261201-120000.m4a",
                     tagIds = emptyList(),
-                    attempts = 2
+                    attempts = 2,
                 ),
                 onMetered = true,
                 onSendNow = {},
-                onDelete = {}
+                onDelete = {},
             )
         }
     }

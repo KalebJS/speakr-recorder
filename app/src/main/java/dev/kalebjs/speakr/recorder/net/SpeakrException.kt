@@ -7,8 +7,7 @@ import java.io.IOException
  * substring-matching exception messages ("Server error 5", "timeout", ...),
  * which is brittle and locale-dependent. Callers switch on the type instead.
  */
-sealed class SpeakrException(message: String, cause: Throwable? = null) :
-    IOException(message, cause) {
+sealed class SpeakrException(message: String, cause: Throwable? = null) : IOException(message, cause) {
 
     /** 401 — the token is wrong or expired. Retrying cannot help. */
     class Unauthorized : SpeakrException("Invalid or expired token")

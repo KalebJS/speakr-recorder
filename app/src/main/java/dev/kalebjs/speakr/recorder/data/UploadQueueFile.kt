@@ -1,10 +1,10 @@
 package dev.kalebjs.speakr.recorder.data
 
-import java.io.File
-import java.io.FileOutputStream
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Crash-safe storage for the upload queue.
@@ -13,10 +13,7 @@ import kotlinx.serialization.json.Json
  * renamed over the target. Rename is atomic on Android, so a crash leaves
  * either the old queue or the new one — never a truncated JSON file.
  */
-class UploadQueueFile(
-    private val file: File,
-    private val json: Json,
-) {
+class UploadQueueFile(private val file: File, private val json: Json) {
 
     @Synchronized
     fun load(): MutableList<PendingUpload> {

@@ -51,7 +51,7 @@ class SpeakrApiTest {
     @Test
     fun `tags reads the envelope shape`() {
         server.enqueue(
-            MockResponse().setBody("""{"tags":[{"id":1,"name":"work","color":"#ff0000"}]}""")
+            MockResponse().setBody("""{"tags":[{"id":1,"name":"work","color":"#ff0000"}]}"""),
         )
 
         val tags = api().tags()

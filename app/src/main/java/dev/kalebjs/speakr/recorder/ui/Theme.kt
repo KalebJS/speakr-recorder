@@ -25,6 +25,6 @@ fun SpeakrTheme(content: @Composable () -> Unit) {
     }
     MaterialTheme(
         colorScheme = colorScheme,
-        content = content
+        content = content,
     )
 }

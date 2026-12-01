@@ -17,10 +17,7 @@ import kotlinx.coroutines.sync.withLock
  * mutation that races process start can never overwrite the stored queue with
  * an empty in-memory list.
  */
-class UploadQueueRepository(
-    private val file: UploadQueueFile,
-    private val scope: CoroutineScope,
-) {
+class UploadQueueRepository(private val file: UploadQueueFile, private val scope: CoroutineScope) {
 
     private val mutex = Mutex()
     private var loaded = false
@@ -43,17 +40,16 @@ class UploadQueueRepository(
     }
 
     /** Apply [block] to a copy, persist it, then publish the new list. */
-    suspend fun mutate(block: (MutableList<PendingUpload>) -> Unit): List<PendingUpload> =
-        mutex.withLock {
-            loadLocked()
-            val items = _entries.value.toMutableList()
-            block(items)
-            // Publish only after the write succeeds: a failed save must not
-            // make the UI claim entries that are not on disk.
-            file.save(items)
-            _entries.value = items.toList()
-            items
-        }
+    suspend fun mutate(block: (MutableList<PendingUpload>) -> Unit): List<PendingUpload> = mutex.withLock {
+        loadLocked()
+        val items = _entries.value.toMutableList()
+        block(items)
+        // Publish only after the write succeeds: a failed save must not
+        // make the UI claim entries that are not on disk.
+        file.save(items)
+        _entries.value = items.toList()
+        items
+    }
 
     /** Add [entry] unless its path is already queued. */
     suspend fun enqueue(entry: PendingUpload) = mutate { items ->

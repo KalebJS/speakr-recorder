@@ -13,5 +13,5 @@ data class PendingUpload(
     /** Parked for user review (standalone stop) — never auto-uploaded. */
     val holdForReview: Boolean = false,
     /** Retry budget exhausted — only an explicit send may revive it. */
-    val abandoned: Boolean = false
+    val abandoned: Boolean = false,
 )

@@ -65,7 +65,7 @@ class KickGateTest {
         var runs = 0
         val handler = CoroutineExceptionHandler { _, _ -> }
         val scope = CoroutineScope(
-            StandardTestDispatcher(testScheduler) + SupervisorJob() + handler
+            StandardTestDispatcher(testScheduler) + SupervisorJob() + handler,
         )
         val gate = KickGate(scope) {
             runs++

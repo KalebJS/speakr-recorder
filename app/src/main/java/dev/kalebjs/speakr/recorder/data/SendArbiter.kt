@@ -21,11 +21,12 @@ class SendArbiter {
     var sendArmed: Boolean = false
 
     @Synchronized
-    fun claim(path: String): Boolean =
-        if (path in inFlight) false else {
-            inFlight.add(path)
-            true
-        }
+    fun claim(path: String): Boolean = if (path in inFlight) {
+        false
+    } else {
+        inFlight.add(path)
+        true
+    }
 
     @Synchronized
     fun release(path: String) {

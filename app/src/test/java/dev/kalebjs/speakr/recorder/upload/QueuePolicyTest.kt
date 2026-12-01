@@ -37,7 +37,7 @@ class QueuePolicyTest {
                 entry(attempts = BackoffPolicy.MAX_ATTEMPTS, abandoned = true),
                 now,
                 metered = false,
-            )
+            ),
         )
     }
 
@@ -49,7 +49,7 @@ class QueuePolicyTest {
                 entry(attempts = 2, lastAttemptAt = now - delay + 1),
                 now,
                 metered = false,
-            )
+            ),
         )
     }
 
@@ -61,7 +61,7 @@ class QueuePolicyTest {
                 entry(attempts = 2, lastAttemptAt = now - delay),
                 now,
                 metered = false,
-            )
+            ),
         )
     }
 
@@ -88,7 +88,7 @@ class QueuePolicyTest {
                 entry(attempts = 1, lastAttemptAt = now - delay, holdForReview = true),
                 now,
                 metered = false,
-            )
+            ),
         )
     }
 
@@ -99,7 +99,7 @@ class QueuePolicyTest {
                 entry(attempts = 10, wifiOnly = true, holdForReview = true, abandoned = true),
                 now,
                 metered = false,
-            )
+            ),
         )
     }
 
@@ -110,7 +110,7 @@ class QueuePolicyTest {
                 entry(attempts = 0, lastAttemptAt = now + 60_000),
                 now,
                 metered = true,
-            )
+            ),
         )
     }
 }

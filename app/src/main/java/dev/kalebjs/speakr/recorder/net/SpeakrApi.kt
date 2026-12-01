@@ -1,8 +1,6 @@
 package dev.kalebjs.speakr.recorder.net
 
 import dev.kalebjs.speakr.recorder.data.Tag
-import java.io.File
-import java.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -12,6 +10,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.Response
+import java.io.File
+import java.io.IOException
 
 /** Minimal Speakr REST API v1 client (Bearer token auth). */
 class SpeakrApi(
@@ -25,10 +25,9 @@ class SpeakrApi(
         isLenient = true
     }
 
-    private fun req(url: String): Request.Builder =
-        Request.Builder().url(url)
-            .header("Authorization", "Bearer $token")
-            .header("Accept", "application/json")
+    private fun req(url: String): Request.Builder = Request.Builder().url(url)
+        .header("Authorization", "Bearer $token")
+        .header("Accept", "application/json")
 
     /** Validate credentials; returns the user's display name. */
     @Throws(IOException::class, SpeakrException::class)
@@ -70,8 +69,9 @@ class SpeakrApi(
 
         val body = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart(
-                "file", file.name,
-                file.asRequestBody(mime)
+                "file",
+                file.name,
+                file.asRequestBody(mime),
             )
             .addFormDataPart("file_last_modified", file.lastModified().toString())
         tagIds.forEachIndexed { i, id -> body.addFormDataPart("tag_ids[$i]", id.toString()) }
@@ -102,16 +102,12 @@ class SpeakrApi(
     }
 
     companion object {
-        fun baseUrlOk(url: String): Boolean =
-            url.startsWith("https://") || url.startsWith("http://")
+        fun baseUrlOk(url: String): Boolean = url.startsWith("https://") || url.startsWith("http://")
     }
 }
 
 @Serializable
-private data class MeDto(
-    val name: String? = null,
-    val username: String? = null,
-)
+private data class MeDto(val name: String? = null, val username: String? = null)
 
 @Serializable
 private data class TagsDto(val tags: List<Tag> = emptyList())

@@ -31,11 +31,11 @@ import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Interval between foreground update checks (~6 hours). */
 private const val UPDATE_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000
@@ -46,6 +46,7 @@ class MainViewModel : ViewModel() {
     var testError = mutableStateOf<String?>(null)
     var tagsLoading = mutableStateOf(false)
     var uploadingPath = mutableStateOf<String?>(null)
+
     /** Live "on mobile data" flag, observed by the send prompt and queue. */
     var onMetered = mutableStateOf(false)
 
@@ -147,12 +148,12 @@ class MainViewModel : ViewModel() {
                         wifiOnly = true,
                         holdForReview = false,
                         abandoned = false,
-                        attempts = 0
-                    )
+                        attempts = 0,
+                    ),
                 )
             } else {
                 App.queue.enqueue(
-                    PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
+                    PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true),
                 )
             }
             UiEvents.emit(UiEvent.Toast(App.context.getString(R.string.upload_waiting_for_wifi)))
@@ -181,12 +182,12 @@ class MainViewModel : ViewModel() {
                             wifiOnly = false,
                             holdForReview = false,
                             abandoned = false,
-                            attempts = 0
-                        )
+                            attempts = 0,
+                        ),
                     )
                 } else {
                     App.queue.enqueue(
-                        PendingUpload(path = path, tagIds = tagIds)
+                        PendingUpload(path = path, tagIds = tagIds),
                     )
                 }
                 try {
@@ -255,7 +256,7 @@ class MainActivity : ComponentActivity() {
                 // so controls stay clear of bars and cutouts — no letterboxing.
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surface,
                 ) {
                     Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
                         Root()
@@ -285,7 +286,7 @@ class MainActivity : ComponentActivity() {
     private fun startRecordingService() {
         ContextCompat.startForegroundService(
             this,
-            Intent(this, RecorderService::class.java).setAction(RecorderService.ACTION_START)
+            Intent(this, RecorderService::class.java).setAction(RecorderService.ACTION_START),
         )
     }
 
@@ -299,13 +300,13 @@ class MainActivity : ComponentActivity() {
             SetupScreen(
                 vm = vm,
                 onDone = { showSettings = false },
-                onCancel = { if (configured) showSettings = false }
+                onCancel = { if (configured) showSettings = false },
             )
         } else {
             RecordScreen(
                 vm = vm,
                 onOpenSettings = { showSettings = true },
-                onStartRecording = { requestPermissionsAndRecord() }
+                onStartRecording = { requestPermissionsAndRecord() },
             )
         }
     }

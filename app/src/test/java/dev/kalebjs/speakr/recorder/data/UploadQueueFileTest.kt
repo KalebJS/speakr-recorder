@@ -31,11 +31,7 @@ class UploadQueueFileTest {
         store = UploadQueueFile(file, json)
     }
 
-    private fun entry(
-        path: String,
-        attempts: Int = 0,
-        abandoned: Boolean = false,
-    ) = PendingUpload(
+    private fun entry(path: String, attempts: Int = 0, abandoned: Boolean = false) = PendingUpload(
         path = path,
         tagIds = listOf(1L, 2L),
         attempts = attempts,
@@ -62,7 +58,7 @@ class UploadQueueFileTest {
     @Test
     fun `queue written by an older version still loads`() {
         file.writeText(
-            """[{"path":"/r/a.m4a","tagIds":[7],"createdAt":123,"attempts":2,"lastAttemptAt":5,"wifiOnly":true,"holdForReview":false}]"""
+            """[{"path":"/r/a.m4a","tagIds":[7],"createdAt":123,"attempts":2,"lastAttemptAt":5,"wifiOnly":true,"holdForReview":false}]""",
         )
 
         val loaded = store.load()
@@ -141,7 +137,7 @@ class UploadQueueFileTest {
         assertTrue(failures.toString(), failures.isEmpty())
         assertFalse(
             "no read should have quarantined the queue",
-            File(temp.root, "upload_queue.json.corrupt").exists()
+            File(temp.root, "upload_queue.json.corrupt").exists(),
         )
     }
 }

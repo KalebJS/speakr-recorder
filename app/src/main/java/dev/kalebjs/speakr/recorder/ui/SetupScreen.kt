@@ -17,12 +17,7 @@ import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
-fun SetupScreen(
-    vm: MainViewModel,
-    onDone: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     val settings by App.settings.state.collectAsStateWithLifecycle()
     var url by remember { mutableStateOf(settings.serverUrl) }
     var token by remember { mutableStateOf(settings.apiToken) }
@@ -37,16 +32,16 @@ fun SetupScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             stringResource(R.string.setup_title),
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineSmall,
         )
         Text(
             stringResource(R.string.setup_intro),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         OutlinedTextField(
@@ -55,14 +50,14 @@ fun SetupScreen(
             label = { Text(stringResource(R.string.setup_server_url)) },
             placeholder = { Text(stringResource(R.string.setup_server_url_placeholder)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
 
         if (url.trim().startsWith("http://", ignoreCase = true)) {
             Text(
                 stringResource(R.string.setup_http_warning),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
 
@@ -73,7 +68,7 @@ fun SetupScreen(
             placeholder = { Text(stringResource(R.string.setup_api_token_placeholder)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -85,24 +80,24 @@ fun SetupScreen(
                         vm.testError.value = invalidUrlMessage
                     }
                 },
-                enabled = !testing
+                enabled = !testing,
             ) {
                 Text(
                     stringResource(
-                        if (testing) R.string.setup_testing else R.string.setup_test
-                    )
+                        if (testing) R.string.setup_testing else R.string.setup_test,
+                    ),
                 )
             }
             when {
                 testResult != null -> Text(
                     testResult,
                     color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 testError != null -> Text(
                     testError,
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
@@ -110,22 +105,22 @@ fun SetupScreen(
         // GitHub self-update auto-check (default ON, persisted immediately).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.setup_auto_update),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
                     stringResource(R.string.setup_auto_update_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Switch(
                 checked = settings.autoUpdate,
-                onCheckedChange = { App.settings.setAutoUpdate(it) }
+                onCheckedChange = { App.settings.setAutoUpdate(it) },
             )
         }
 
@@ -139,7 +134,7 @@ fun SetupScreen(
                 onDone()
             },
             enabled = url.isNotBlank() && token.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().height(52.dp)
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text(stringResource(R.string.setup_save))
         }
@@ -151,7 +146,7 @@ fun SetupScreen(
         Text(
             stringResource(R.string.setup_token_note),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

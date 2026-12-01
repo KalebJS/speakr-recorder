@@ -33,7 +33,7 @@ class UploadQueueRepositoryTest {
 
         assertEquals(
             listOf("/rec/a.m4a", "/rec/b.m4a"),
-            file.load().map { it.path }
+            file.load().map { it.path },
         )
     }
 
