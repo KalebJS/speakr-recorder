@@ -34,6 +34,9 @@
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
     <ID>FunctionNaming:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SlideToDiscard.kt$@Composable internal fun SlideToDiscard(enabled: Boolean, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SlideToDiscard.kt$@Composable private fun BoxScope.DiscardTrackContent(label: String, labelAlpha: Float, offsetPx: Float, thumbSize: Dp, inset: Dp)</ID>
+    <ID>FunctionNaming:SlideToDiscard.kt$@Preview(showBackground = true) @Composable private fun SlideToDiscardPreview()</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@Composable internal fun SubmissionDrawer( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipRow(tags: List&lt;Tag&gt;, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit)</ID>
@@ -123,6 +126,7 @@
     <ID>UnusedPrivateMember:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
     <ID>UnusedPrivateMember:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
     <ID>UnusedPrivateMember:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
+    <ID>UnusedPrivateMember:SlideToDiscard.kt$@Preview(showBackground = true) @Composable private fun SlideToDiscardPreview()</ID>
     <ID>UnusedPrivateMember:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
     <ID>UnusedPrivateProperty:RecorderService.kt$RecorderService$val releasing = state == State.RELEASING</ID>
     <ID>UseCheckOrError:KickGateTest.kt$KickGateTest$throw IllegalStateException("boom")</ID>
