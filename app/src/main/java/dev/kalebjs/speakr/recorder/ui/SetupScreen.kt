@@ -1,5 +1,6 @@
 package dev.kalebjs.speakr.recorder.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainViewModel
 import dev.kalebjs.speakr.recorder.R
+import dev.kalebjs.speakr.recorder.data.ThemeMode
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
@@ -124,6 +126,30 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit, mod
             )
         }
 
+        // Appearance: System follows the device, Light/Dark override it.
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(R.string.setup_theme),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(R.string.setup_theme_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                ThemeMode.entries.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = settings.themeMode == mode,
+                        onClick = { App.settings.setThemeMode(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
+                        label = { Text(stringResource(mode.labelRes())) },
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(8.dp))
 
         Button(
@@ -149,4 +175,11 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit, mod
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@StringRes
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.SYSTEM -> R.string.setup_theme_system
+    ThemeMode.LIGHT -> R.string.setup_theme_light
+    ThemeMode.DARK -> R.string.setup_theme_dark
 }

@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dev.kalebjs.speakr.recorder.audio.RecorderService
 import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.data.Settings
 import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
@@ -250,7 +251,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SelfUpdate.registerStatusReceiver(this)
         setContent {
-            SpeakrTheme {
+            val settings by App.settings.state.collectAsStateWithLifecycle()
+            SpeakrTheme(themeMode = settings.themeMode) {
                 // targetSdk 36 draws edge-to-edge by default. Fill the whole
                 // window with the app background, then inset only the content
                 // so controls stay clear of bars and cutouts — no letterboxing.
@@ -259,7 +261,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.surface,
                 ) {
                     Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                        Root()
+                        Root(settings)
                     }
                 }
             }
@@ -291,8 +293,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    fun Root() {
-        val settings by App.settings.state.collectAsStateWithLifecycle()
+    fun Root(settings: Settings) {
         val configured = settings.isConfigured
         var showSettings by rememberSaveable { mutableStateOf(!configured) }
 

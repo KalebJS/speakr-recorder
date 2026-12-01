@@ -115,6 +115,11 @@
     <string name="setup_connection_failed">Connection failed</string>
     <string name="setup_auto_update">Auto-check for updates</string>
     <string name="setup_auto_update_body">Check GitHub Releases for a newer version of this app when it opens.</string>
+    <string name="setup_theme">Theme</string>
+    <string name="setup_theme_body">Follow your device, or always use light or dark.</string>
+    <string name="setup_theme_system">System</string>
+    <string name="setup_theme_light">Light</string>
+    <string name="setup_theme_dark">Dark</string>
     <string name="setup_save">Save and start</string>
     <string name="setup_token_note">Your token is stored encrypted on this device and sent only to your Speakr server.</string>
 

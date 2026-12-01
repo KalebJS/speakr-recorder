@@ -10,7 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** User-visible configuration. Immutable so Compose can observe it as state. */
-data class Settings(val serverUrl: String = "", val apiToken: String = "", val autoUpdate: Boolean = true) {
+data class Settings(
+    val serverUrl: String = "",
+    val apiToken: String = "",
+    val autoUpdate: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+) {
     val isConfigured: Boolean get() = serverUrl.isNotEmpty() && apiToken.isNotEmpty()
 }
 
@@ -34,6 +39,7 @@ class SettingsRepository(private val context: Context) {
     val serverUrl: String get() = current.serverUrl
     val apiToken: String get() = current.apiToken
     val autoUpdate: Boolean get() = current.autoUpdate
+    val themeMode: ThemeMode get() = current.themeMode
     val isConfigured: Boolean get() = current.isConfigured
 
     fun setServerUrl(url: String) {
@@ -53,6 +59,11 @@ class SettingsRepository(private val context: Context) {
         _state.value = _state.value.copy(autoUpdate = enabled)
     }
 
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit { putString(KEY_THEME_MODE, mode.name) }
+        _state.value = _state.value.copy(themeMode = mode)
+    }
+
     private fun restore(): Settings = try {
         readSettings()
     } catch (_: Exception) {
@@ -65,7 +76,13 @@ class SettingsRepository(private val context: Context) {
         serverUrl = prefs.getString(KEY_SERVER_URL, "").orEmpty(),
         apiToken = prefs.getString(KEY_API_TOKEN, "").orEmpty(),
         autoUpdate = prefs.getBoolean(KEY_AUTO_UPDATE, true),
+        themeMode = readThemeMode(),
     )
+
+    private fun readThemeMode(): ThemeMode {
+        val stored = prefs.getString(KEY_THEME_MODE, null)
+        return ThemeMode.entries.firstOrNull { it.name == stored } ?: ThemeMode.SYSTEM
+    }
 
     private fun resetStorage() {
         context.deleteSharedPreferences(PREFS_NAME)
@@ -97,5 +114,6 @@ class SettingsRepository(private val context: Context) {
         const val KEY_SERVER_URL = "server_url"
         const val KEY_API_TOKEN = "api_token"
         const val KEY_AUTO_UPDATE = "auto_update"
+        const val KEY_THEME_MODE = "theme_mode"
     }
 }
