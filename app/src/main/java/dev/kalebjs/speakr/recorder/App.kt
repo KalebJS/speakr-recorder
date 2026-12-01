@@ -76,10 +76,17 @@ object App {
         )
     }
 
+    private var initialized = false
+
+    /** Idempotent: Application.onCreate and tests/tools may both call this. */
+    @Synchronized
     fun init(app: Application) {
+        if (initialized) return
+        initialized = true
         context = app
         loadTagsCache()
         refreshPendingCount()
+        // Registered exactly once per process, not on every activity creation.
         NetworkMonitor.watchUnmetered(app) {
             UploadWorker.kick()
         }
