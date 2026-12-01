@@ -10,6 +10,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -248,10 +250,16 @@ class MainActivity : ComponentActivity() {
         SelfUpdate.registerStatusReceiver(this)
         setContent {
             SpeakrTheme {
-                // targetSdk 36 draws edge-to-edge by default; keep content out
-                // from under the status bar, cutout, and gesture navigation.
-                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                    Root()
+                // targetSdk 36 draws edge-to-edge by default. Fill the whole
+                // window with the app background, then inset only the content
+                // so controls stay clear of bars and cutouts — no letterboxing.
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+                        Root()
+                    }
                 }
             }
         }
