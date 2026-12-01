@@ -43,6 +43,15 @@
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_dismiss_update">Dismiss update</string>
     <string name="cd_tag_chip">Tag %1$s</string>
+    <string name="cd_open_transcript">Open full transcript</string>
+
+    <!-- Live transcript page -->
+    <string name="transcript_title">Live transcript</string>
+    <string name="transcript_subtitle">Recognized on your device — nothing leaves your phone.</string>
+    <string name="transcript_status_live">Live · %1$s</string>
+    <string name="transcript_status_paused">Paused · %1$s</string>
+    <string name="transcript_empty">Listening for speech…</string>
+    <string name="transcript_jump_latest">Jump to latest</string>
 
     <!-- Mobile-data prompt -->
     <string name="metered_title">On mobile data</string>

@@ -6,6 +6,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -121,7 +123,14 @@ fun RecordScreen(
 
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
+    var transcriptOpen by rememberSaveable { mutableStateOf(false) }
     var submitAfterStop by remember { mutableStateOf<List<Long>?>(null) }
+
+    // The transcript page belongs to the live session; hand the screen back
+    // to the review flow once the recording ends.
+    LaunchedEffect(recording) {
+        if (!recording) transcriptOpen = false
+    }
 
     // Open the submission drawer automatically when a recording finishes.
     LaunchedEffect(recording, pendingPath) {
@@ -198,6 +207,7 @@ fun RecordScreen(
                 onOpenSettings = onOpenSettings,
                 onOpenDrawer = { drawerOpen = true },
                 onOpenQueue = { queueOpen = true },
+                onOpenTranscript = { transcriptOpen = true },
             )
 
             if (queueOpen) {
@@ -205,6 +215,18 @@ fun RecordScreen(
                     vm = vm,
                     onMetered = onMetered,
                     onBack = { queueOpen = false },
+                )
+            }
+
+            AnimatedVisibility(
+                visible = transcriptOpen,
+                enter = fadeIn() + slideInVertically(initialOffsetY = { it / 12 }),
+                exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 12 }),
+            ) {
+                LiveTranscriptPage(
+                    recording = recording,
+                    paused = paused,
+                    onBack = { transcriptOpen = false },
                 )
             }
 
@@ -481,6 +503,7 @@ private fun MainLayout(
     onOpenSettings: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenTranscript: () -> Unit,
 ) {
     val downloadingMessage = stringResource(R.string.record_update_downloading_toast)
     BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(24.dp)) {
@@ -536,7 +559,10 @@ private fun MainLayout(
                             active = recording && !paused,
                             pendingPath = pendingPath,
                         )
-                        LiveCaption(visible = recording && !paused)
+                        LiveCaption(
+                            visible = recording && !paused,
+                            onOpenTranscript = onOpenTranscript,
+                        )
                         UpdateBannerCard(
                             update = updateInfo,
                             onUpdate = {
@@ -577,7 +603,10 @@ private fun MainLayout(
                         active = recording && !paused,
                         pendingPath = pendingPath,
                     )
-                    LiveCaption(visible = recording && !paused)
+                    LiveCaption(
+                        visible = recording && !paused,
+                        onOpenTranscript = onOpenTranscript,
+                    )
                     UpdateBannerCard(
                         update = updateInfo,
                         onUpdate = {
