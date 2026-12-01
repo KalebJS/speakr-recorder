@@ -15,6 +15,7 @@ class SessionPath {
         private set
 
     /** Point the session at [path] — a new recording, or null when consumed. */
+    @Synchronized
     fun set(path: String?) {
         value = path
     }
@@ -25,6 +26,7 @@ class SessionPath {
      *
      * @return true when the holder was actually cleared.
      */
+    @Synchronized
     fun clear(expected: String? = null): Boolean {
         if (expected != null && value != expected) return false
         value = null
