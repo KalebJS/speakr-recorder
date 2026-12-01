@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,16 +36,48 @@ internal fun SubmissionDrawer(
     tags: List<Tag>,
     onSubmit: (List<Long>) -> Unit,
     onDiscard: () -> Unit,
-    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val elapsed by App.recorder.state
-        .map { it.elapsedSeconds }
-        .distinctUntilChanged()
-        .collectAsStateWithLifecycle(0L)
+    val elapsedFlow = remember {
+        App.recorder.state
+            .map { it.elapsedSeconds }
+            .distinctUntilChanged()
+    }
+    val elapsed by elapsedFlow.collectAsStateWithLifecycle(0L)
     // Keyed on the recording so selections never leak between sessions, while
     // surviving rotation for the session they belong to.
     var selected by rememberSaveable(path) { mutableStateOf(emptyList<Long>()) }
+    SubmissionDrawerContent(
+        recording = recording,
+        paused = paused,
+        uploading = uploading,
+        enabled = path != null,
+        tags = tags,
+        elapsed = elapsed,
+        selected = selected,
+        onToggle = { tag ->
+            selected = if (tag.id in selected) selected - tag.id else selected + tag.id
+        },
+        onSubmit = { onSubmit(selected) },
+        onDiscard = onDiscard,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun SubmissionDrawerContent(
+    recording: Boolean,
+    paused: Boolean,
+    uploading: Boolean,
+    enabled: Boolean,
+    tags: List<Tag>,
+    elapsed: Long,
+    selected: List<Long>,
+    onToggle: (Tag) -> Unit,
+    onSubmit: () -> Unit,
+    onDiscard: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -84,14 +117,12 @@ internal fun SubmissionDrawer(
         TagChipRow(
             tags = tags,
             selected = selected,
-            onToggle = { tag ->
-                selected = if (tag.id in selected) selected - tag.id else selected + tag.id
-            }
+            onToggle = onToggle
         )
 
         Button(
-            onClick = { onSubmit(selected.toList()) },
-            enabled = path != null && !uploading && (!recording || paused),
+            onClick = onSubmit,
+            enabled = enabled && !uploading && (!recording || paused),
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
             if (uploading) {
@@ -114,7 +145,7 @@ internal fun SubmissionDrawer(
         }
         OutlinedButton(
             onClick = onDiscard,
-            enabled = path != null && !uploading && (!recording || paused),
+            enabled = enabled && !uploading && (!recording || paused),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             Text(
@@ -140,7 +171,7 @@ private fun TagChipRow(
         )
         return
     }
-    androidx.compose.foundation.layout.FlowRow {
+    FlowRow {
         tags.forEach { tag ->
             val isSel = selected.contains(tag.id)
             val bg = if (isSel) parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
@@ -175,3 +206,24 @@ private fun parseTagColor(hex: String?): Color? {
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+private fun SubmissionDrawerPreview() {
+    SpeakrTheme {
+        SubmissionDrawerContent(
+            recording = true,
+            paused = true,
+            uploading = false,
+            enabled = true,
+            tags = listOf(
+                Tag(id = 1, name = "Work", color = "#FF8A00"),
+                Tag(id = 2, name = "Personal", color = null)
+            ),
+            elapsed = 42,
+            selected = listOf(1L),
+            onToggle = {},
+            onSubmit = {},
+            onDiscard = {}
+        )
+    }
+}

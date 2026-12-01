@@ -68,14 +68,16 @@ object UploadWorker {
                     UiEvents.emit(
                         UiEvent.UploadFailed(
                             if (savedName != null) {
-                                App.context.getString(
-                                    R.string.upload_failed_after_saved,
+                                App.context.resources.getQuantityString(
+                                    R.plurals.upload_failed_after_saved,
+                                    BackoffPolicy.MAX_ATTEMPTS,
                                     BackoffPolicy.MAX_ATTEMPTS,
                                     savedName
                                 )
                             } else {
-                                App.context.getString(
-                                    R.string.upload_failed_after_kept,
+                                App.context.resources.getQuantityString(
+                                    R.plurals.upload_failed_after_kept,
+                                    BackoffPolicy.MAX_ATTEMPTS,
                                     BackoffPolicy.MAX_ATTEMPTS
                                 )
                             }

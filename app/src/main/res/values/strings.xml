@@ -11,7 +11,6 @@
     <string name="action_back">← Back</string>
     <string name="action_update">Update</string>
     <string name="action_not_now">Not now</string>
-    <string name="action_dismiss">Dismiss</string>
 
     <!-- Permissions -->
     <string name="permission_mic_required">Microphone permission is required to record</string>
@@ -22,8 +21,14 @@
     <string name="record_status_recording">Recording — tap to pause</string>
     <string name="record_status_paused">Paused — tap to resume</string>
     <string name="record_status_review">Tap the handle to send, or resume</string>
-    <string name="record_status_queued">%1$d queued — tap to review</string>
-    <string name="record_pending_chip">%1$d pending</string>
+    <plurals name="record_status_queued">
+        <item quantity="one">%1$d queued — tap to review</item>
+        <item quantity="other">%1$d queued — tap to review</item>
+    </plurals>
+    <plurals name="record_pending_chip">
+        <item quantity="one">%1$d pending</item>
+        <item quantity="other">%1$d pending</item>
+    </plurals>
     <string name="record_drawer_tags">Tags &amp; send</string>
     <string name="record_drawer_review">Review recording</string>
     <string name="record_success">Sent to Speakr</string>
@@ -49,8 +54,14 @@
     <string name="upload_failed_title">Upload failed</string>
     <string name="upload_failed_retry">Upload failed — will retry automatically</string>
     <string name="upload_failed_saved">Upload failed — a copy is saved in Downloads as \"%1$s\". It will still retry automatically.</string>
-    <string name="upload_failed_after_saved">Upload failed after %1$d attempts — a copy is saved in Downloads as \"%2$s\".</string>
-    <string name="upload_failed_after_kept">Upload failed after %1$d attempts — kept on device</string>
+    <plurals name="upload_failed_after_saved">
+        <item quantity="one">Upload failed after %1$d attempt — a copy is saved in Downloads as \"%2$s\".</item>
+        <item quantity="other">Upload failed after %1$d attempts — a copy is saved in Downloads as \"%2$s\".</item>
+    </plurals>
+    <plurals name="upload_failed_after_kept">
+        <item quantity="one">Upload failed after %1$d attempt — kept on device</item>
+        <item quantity="other">Upload failed after %1$d attempts — kept on device</item>
+    </plurals>
     <string name="upload_rejected">Upload rejected — check your API token in Settings</string>
     <string name="upload_sent">Sent to Speakr</string>
     <string name="upload_already_sending">Already sending…</string>

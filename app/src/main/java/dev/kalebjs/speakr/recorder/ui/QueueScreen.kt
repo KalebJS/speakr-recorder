@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
@@ -114,6 +115,25 @@ private fun QueueItemCard(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun QueueItemCardPreview() {
+    SpeakrTheme {
+        Column(modifier = Modifier.padding(16.dp)) {
+            QueueItemCard(
+                item = PendingUpload(
+                    path = "/tmp/speakr-20261201-120000.m4a",
+                    tagIds = emptyList(),
+                    attempts = 2
+                ),
+                onMetered = true,
+                onSendNow = {},
+                onDelete = {}
+            )
         }
     }
 }

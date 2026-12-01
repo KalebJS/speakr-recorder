@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
@@ -30,10 +31,12 @@ internal fun LiveCaption(
     modifier: Modifier = Modifier,
 ) {
     // Collected here so transcript updates recompose only the caption.
-    val transcript by App.recorder.state
-        .map { it.transcript }
-        .distinctUntilChanged()
-        .collectAsStateWithLifecycle("")
+    val transcriptFlow = remember {
+        App.recorder.state
+            .map { it.transcript }
+            .distinctUntilChanged()
+    }
+    val transcript by transcriptFlow.collectAsStateWithLifecycle("")
     LiveCaptionContent(
         transcript = transcript,
         visible = visible,
@@ -84,5 +87,17 @@ private fun LiveCaptionContent(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LiveCaptionPreview() {
+    SpeakrTheme {
+        LiveCaptionContent(
+            transcript = "this is what a live caption looks like while you are recording",
+            visible = true,
+            modifier = Modifier.padding(vertical = 24.dp)
+        )
     }
 }

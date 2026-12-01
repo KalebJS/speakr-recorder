@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.kalebjs.speakr.recorder.App
 import kotlin.math.sqrt
@@ -91,3 +92,15 @@ private fun Waveform(
 }
 
 private const val BARS = 48
+
+@Preview(showBackground = true)
+@Composable
+private fun LiveWaveformPreview() {
+    SpeakrTheme {
+        Waveform(
+            levels = listOf(0.12f, 0.3f, 0.55f, 0.82f, 0.44f, 0.68f, 0.97f, 0.5f),
+            active = true,
+            modifier = Modifier.padding(vertical = 24.dp)
+        )
+    }
+}

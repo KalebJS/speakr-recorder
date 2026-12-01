@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -59,10 +60,12 @@ fun RecordScreen(
     // Only structural recording state is read here. Elapsed, level, and
     // transcript are collected by the leaf composables that display them, so
     // a new waveform bar does not recompose the whole screen.
-    val screen by App.recorder.state
-        .map { ScreenState(it.recording, it.paused, it.pendingPath) }
-        .distinctUntilChanged()
-        .collectAsStateWithLifecycle(ScreenState())
+    val screenFlow = remember {
+        App.recorder.state
+            .map { ScreenState(it.recording, it.paused, it.pendingPath) }
+            .distinctUntilChanged()
+    }
+    val screen by screenFlow.collectAsStateWithLifecycle(ScreenState())
     val recording = screen.recording
     val paused = screen.paused
     val pendingPath = screen.pendingPath
@@ -122,11 +125,10 @@ fun RecordScreen(
     LaunchedEffect(recording, pendingPath) {
         if (!recording && pendingPath != null) drawerOpen = true
         // One-tap stop-and-send from the paused state.
-        if (!recording && pendingPath != null && submitAfterStop != null) {
-            val path = pendingPath
-            val ids = submitAfterStop
+        val ids = submitAfterStop
+        if (!recording && pendingPath != null && ids != null) {
             submitAfterStop = null
-            if (path != null && ids != null) vm.submit(path, ids)
+            vm.submit(pendingPath, ids)
         }
     }
 
@@ -277,8 +279,7 @@ fun RecordScreen(
                             }
                             drawerOpen = false
                         }
-                    },
-                    onDismiss = { drawerOpen = false }
+                    }
                 )
             }
         }
@@ -472,10 +473,12 @@ private data class ScreenState(
 
 @Composable
 private fun ElapsedText(modifier: Modifier = Modifier) {
-    val elapsed by App.recorder.state
-        .map { it.elapsedSeconds }
-        .distinctUntilChanged()
-        .collectAsStateWithLifecycle(0L)
+    val elapsedFlow = remember {
+        App.recorder.state
+            .map { it.elapsedSeconds }
+            .distinctUntilChanged()
+    }
+    val elapsed by elapsedFlow.collectAsStateWithLifecycle(0L)
     Text(
         text = formatElapsed(elapsed),
         style = MaterialTheme.typography.displayMedium,
@@ -512,7 +515,15 @@ private fun MainLayout(
             if (pendingCount > 0) {
                 AssistChip(
                     onClick = onOpenQueue,
-                    label = { Text(stringResource(R.string.record_pending_chip, pendingCount)) }
+                    label = {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.record_pending_chip,
+                                pendingCount,
+                                pendingCount
+                            )
+                        )
+                    }
                 )
             } else {
                 Spacer(Modifier.width(8.dp))
@@ -567,7 +578,11 @@ private fun MainLayout(
                     recording && !paused -> stringResource(R.string.record_status_recording)
                     recording && paused -> stringResource(R.string.record_status_paused)
                     pendingPath != null -> stringResource(R.string.record_status_review)
-                    pendingCount > 0 -> stringResource(R.string.record_status_queued, pendingCount)
+                    pendingCount > 0 -> pluralStringResource(
+                        R.plurals.record_status_queued,
+                        pendingCount,
+                        pendingCount
+                    )
                     else -> stringResource(R.string.record_tap_to_record)
                 },
                 style = MaterialTheme.typography.bodyLarge,

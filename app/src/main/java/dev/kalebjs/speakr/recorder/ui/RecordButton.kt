@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +71,22 @@ internal fun RecordButton(
                     .size(34.dp)
                     .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
             )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecordButtonPreview() {
+    SpeakrTheme {
+        Row(
+            modifier = Modifier.padding(24.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RecordButton(recording = false, paused = false, onClick = {})
+            RecordButton(recording = true, paused = false, onClick = {})
+            RecordButton(recording = true, paused = true, onClick = {})
         }
     }
 }
