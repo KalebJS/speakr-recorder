@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.4](https://github.com/KalebJS/speakr-recorder/compare/v1.6.3...v1.6.4) (2026-12-01)
+
+### Bug Fixes
+
+* **ui:** keep the back button out of the system gesture area ([a501307](https://github.com/KalebJS/speakr-recorder/commit/a5013070d4fede61d750d8fef106e23614cc0587))
+
 ## [1.6.3](https://github.com/KalebJS/speakr-recorder/compare/v1.6.2...v1.6.3) (2026-12-01)
 
 ### Bug Fixes
