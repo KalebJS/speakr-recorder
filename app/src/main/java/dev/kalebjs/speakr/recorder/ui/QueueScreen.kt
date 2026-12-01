@@ -31,14 +31,11 @@ internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Un
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack) {
+                IconButton(onClick = onBack) {
                     Icon(
                         imageVector = LucideIcons.arrowLeft,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        contentDescription = stringResource(R.string.action_back),
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.action_back))
                 }
                 Spacer(Modifier.weight(1f))
                 Text(

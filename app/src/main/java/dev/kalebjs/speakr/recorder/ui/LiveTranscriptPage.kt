@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -127,9 +128,16 @@ private fun LiveTranscriptPageContent(
 
 @Composable
 private fun TranscriptHeader(status: TranscriptStatus, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val backLabel = stringResource(R.string.action_back)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .clickable(
+                role = Role.Button,
+                onClickLabel = backLabel,
+                onClick = onBack,
+            )
             .padding(horizontal = 24.dp)
             .padding(top = 8.dp, bottom = 16.dp),
     ) {
@@ -137,15 +145,11 @@ private fun TranscriptHeader(status: TranscriptStatus, onBack: () -> Unit, modif
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) {
-                Icon(
-                    imageVector = LucideIcons.arrowLeft,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.action_back))
-            }
+            Icon(
+                imageVector = LucideIcons.arrowLeft,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (status.recording && !status.paused) {
@@ -169,6 +173,7 @@ private fun TranscriptHeader(status: TranscriptStatus, onBack: () -> Unit, modif
                 )
             }
         }
+        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.transcript_title),
             style = MaterialTheme.typography.headlineSmall,
