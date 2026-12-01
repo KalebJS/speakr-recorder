@@ -21,6 +21,15 @@
     <ID>FunctionNaming:LiveWaveform.kt$@Composable private fun Waveform(levels: List&lt;Float&gt;, active: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
     <ID>FunctionNaming:MainActivity.kt$MainActivity$@Composable fun Root(settings: Settings)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable internal fun MeetingTimerSheet(initialTotalSeconds: Long?, onSet: (Long) -&gt; Unit, onCancelTimer: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable private fun ActiveTimerBanner(remainingSeconds: Long, onCancelTimer: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable private fun CustomDurationSlider(minutes: Int, onSelectMinutes: (Int) -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable private fun DurationDial(minutes: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable private fun EndsAtCaption(minutes: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Composable private fun TimerSheetHeader(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun MeetingTimerSheetContent( selectedMinutes: Int, activeRemainingSeconds: Long?, onSelectMinutes: (Int) -&gt; Unit, onSet: () -&gt; Unit, onCancelTimer: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PresetRow(selectedMinutes: Int, onSelectMinutes: (Int) -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MeetingTimerSheet.kt$@Preview(showBackground = true, heightDp = 720) @Composable private fun MeetingTimerSheetPreview()</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Composable internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Composable private fun QueueItemCard(item: PendingUpload, onMetered: Boolean, onSendNow: () -&gt; Unit, onDelete: () -&gt; Unit)</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
@@ -28,9 +37,10 @@
     <ID>FunctionNaming:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun DrawerHandle(onClick: () -&gt; Unit, label: String)</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun ElapsedText(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, timerActive: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, onOpenTimer: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun RecordStatus( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun TimerRow(recording: Boolean, paused: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun TimerCountdownChip(onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun TimerRow( recording: Boolean, paused: Boolean, timerActive: Boolean, onOpenTimer: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:RecordScreen.kt$@Composable private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
     <ID>FunctionNaming:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
@@ -43,12 +53,12 @@
     <ID>FunctionNaming:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
     <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -&gt; Unit)</ID>
     <ID>InstanceOfCheckForException:UploadWorker.kt$UploadWorker$e is SpeakrException.Unauthorized</ID>
-    <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
+    <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, timerActive: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, onOpenTimer: () -&gt; Unit, )</ID>
     <ID>LongMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
     <ID>LongMethod:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, timerActive: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, onOpenTimer: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LoopWithTooManyJumpStatements:RecorderService.kt$RecorderService$while</ID>
@@ -110,20 +120,22 @@
     <ID>ReturnCount:VersionCompare.kt$fun isNewer(remoteTag: String, localVersion: String): Boolean</ID>
     <ID>ReturnCount:VersionCompare.kt$private fun parseVersion(version: String): List&lt;Int&gt;?</ID>
     <ID>SwallowedException:MainActivity.kt$MainViewModel$e: Exception</ID>
-    <ID>SwallowedException:RecorderService.kt$RecorderService$e: Exception</ID>
     <ID>SwallowedException:SpeakrApi.kt$SpeakrApi$e: Exception</ID>
     <ID>SwallowedException:UploadWorker.kt$UploadWorker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Installer.kt$Installer$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Installer.kt$Installer.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MainActivity.kt$MainViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:RecorderService.kt$RecorderService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SpeakrApi.kt$SpeakrApi$e: Exception</ID>
     <ID>TooGenericExceptionCaught:UpdateChecker.kt$UpdateChecker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:UploadWorker.kt$UploadWorker$e: Exception</ID>
     <ID>TooManyFunctions:LiveTranscriber.kt$LiveTranscriber</ID>
+    <ID>TooManyFunctions:RecordScreen.kt$dev.kalebjs.speakr.recorder.ui.RecordScreen.kt</ID>
+    <ID>TooManyFunctions:RecorderController.kt$RecorderController</ID>
+    <ID>TooManyFunctions:RecorderService.kt$RecorderService : Service</ID>
     <ID>UnusedPrivateMember:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
     <ID>UnusedPrivateMember:LiveTranscriptPage.kt$@Preview(showBackground = true, heightDp = 640) @Composable private fun LiveTranscriptPagePreview()</ID>
     <ID>UnusedPrivateMember:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
+    <ID>UnusedPrivateMember:MeetingTimerSheet.kt$@Preview(showBackground = true, heightDp = 720) @Composable private fun MeetingTimerSheetPreview()</ID>
     <ID>UnusedPrivateMember:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
     <ID>UnusedPrivateMember:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
     <ID>UnusedPrivateMember:SlideToDiscard.kt$@Preview(showBackground = true) @Composable private fun SlideToDiscardPreview()</ID>
@@ -140,6 +152,9 @@
     <ID>WildcardImport:LiveWaveform.kt$import androidx.compose.runtime.*</ID>
     <ID>WildcardImport:MainActivity.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:MainActivity.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:MeetingTimerSheet.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:MeetingTimerSheet.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:MeetingTimerSheet.kt$import androidx.compose.runtime.*</ID>
     <ID>WildcardImport:QueueScreen.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:QueueScreen.kt$import androidx.compose.material3.*</ID>
     <ID>WildcardImport:QueueScreen.kt$import androidx.compose.runtime.*</ID>
