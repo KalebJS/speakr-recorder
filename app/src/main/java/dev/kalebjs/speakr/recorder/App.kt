@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.FileOutputStream
 
 @Serializable
 data class Tag(val id: Long, val name: String, val color: String? = null)
@@ -102,21 +103,50 @@ object App {
 
     @Synchronized
     fun loadQueue(): MutableList<PendingUpload> {
-        if (!queueFile.exists()) return mutableListOf()
+        val file = queueFile
+        if (!file.exists()) return mutableListOf()
         return try {
-            json.decodeFromString<List<PendingUpload>>(queueFile.readText()).toMutableList()
+            json.decodeFromString<List<PendingUpload>>(file.readText()).toMutableList()
         } catch (_: Exception) {
+            // A torn write must never erase the queue silently. Quarantine the
+            // bad file (kept for recovery) instead of overwriting it with [].
+            val quarantine = File(file.parentFile, file.name + ".corrupt")
+            quarantine.delete()
+            if (!file.renameTo(quarantine)) {
+                try {
+                    file.copyTo(quarantine, overwrite = true)
+                    file.delete()
+                } catch (_: Exception) {
+                    // Leave it in place; the next load will retry.
+                }
+            }
             mutableListOf()
         }
     }
 
     @Synchronized
     fun saveQueue(q: List<PendingUpload>) {
-        queueFile.writeText(json.encodeToString(q))
+        val target = queueFile
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        FileOutputStream(tmp).use { out ->
+            out.write(json.encodeToString(q).toByteArray())
+            out.flush()
+            out.fd.sync()
+        }
+        if (!tmp.renameTo(target)) {
+            // Same-directory rename is atomic on Android. The fallback only
+            // covers filesystems that refuse to replace an existing target.
+            target.delete()
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
+        }
         pendingCount.postValue(q.size)
     }
 
-    fun refreshPendingCount() = saveQueue(loadQueue())
+    /** Re-publish the stored count without rewriting the queue file. */
+    fun refreshPendingCount() = pendingCount.postValue(loadQueue().size)
 
     @Synchronized
     fun enqueueUpload(p: PendingUpload) {
