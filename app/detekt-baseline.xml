@@ -13,7 +13,7 @@
     <ID>FunctionNaming:LiveWaveform.kt$@Composable internal fun LiveWaveform(active: Boolean, pendingPath: String?, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Composable private fun Waveform(levels: List&lt;Float&gt;, active: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
-    <ID>FunctionNaming:MainActivity.kt$MainActivity$@Composable fun Root()</ID>
+    <ID>FunctionNaming:MainActivity.kt$MainActivity$@Composable fun Root(settings: Settings)</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Composable internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Composable private fun QueueItemCard(item: PendingUpload, onMetered: Boolean, onSendNow: () -&gt; Unit, onDelete: () -&gt; Unit)</ID>
     <ID>FunctionNaming:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
@@ -31,7 +31,7 @@
     <ID>FunctionNaming:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipRow(tags: List&lt;Tag&gt;, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit)</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
-    <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -&gt; Unit)</ID>
     <ID>InstanceOfCheckForException:UploadWorker.kt$UploadWorker$e is SpeakrException.Unauthorized</ID>
     <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
     <ID>LongMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
