@@ -15,6 +15,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.IBinder
+import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -175,22 +176,6 @@ class RecorderService : Service() {
             state = State.IDLE
             stopSelf()
         }
-    }
-
-    /**
-     * Reserve a fresh output name. Two starts in the same millisecond must not
-     * mux into one file, so createNewFile() is the atomic claim; a numeric
-     * suffix covers the rare same-millisecond collision.
-     */
-    private fun reserveRecordingFile(dir: File, stamp: String): File {
-        var file = File(dir, "speakr-$stamp.m4a")
-        var suffix = 2
-        while (!file.createNewFile()) {
-            require(suffix < 1000) { "Could not reserve recording file" }
-            file = File(dir, "speakr-$stamp-$suffix.m4a")
-            suffix++
-        }
-        return file
     }
 
     private fun pauseCapture() {
