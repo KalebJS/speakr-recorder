@@ -1,6 +1,5 @@
 package dev.kalebjs.speakr.recorder.ui
 
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -73,10 +72,7 @@ internal fun LiveTranscriptPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler {
-        Log.i(BACK_DEBUG_TAG, "system back")
-        onBack()
-    }
+    BackHandler(onBack = onBack)
 
     // Collected separately so a new wave/level sample never invalidates this
     // page, and elapsed seconds only invalidate the header's parent.
@@ -115,7 +111,6 @@ private fun LiveTranscriptPageContent(
     Surface(
         modifier = modifier
             .fillMaxSize()
-            .blockTouches()
             .semantics { paneTitle = title },
         color = MaterialTheme.colorScheme.surface,
     ) {
@@ -182,13 +177,8 @@ private fun TranscriptHeader(status: TranscriptStatus, onBack: () -> Unit, modif
 @Composable
 private fun TranscriptBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(
-        onClick = {
-            Log.i(BACK_DEBUG_TAG, "transcript-back clicked")
-            onBack()
-        },
-        modifier = modifier
-            .systemGestureExclusion()
-            .logBackPointerEvents("transcript-back"),
+        onClick = onBack,
+        modifier = modifier.systemGestureExclusion(),
     ) {
         Icon(
             imageVector = LucideIcons.arrowLeft,
