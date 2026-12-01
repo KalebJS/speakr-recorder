@@ -1,6 +1,7 @@
 package dev.kalebjs.speakr.recorder
 
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
+import dev.kalebjs.speakr.recorder.upload.QueuePolicy
 import dev.kalebjs.speakr.recorder.upload.QueueTransition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,7 @@ object UploadWorker {
         val api = SpeakrApi(App.serverUrl, App.apiToken)
         val queue = App.loadQueue()
         val now = System.currentTimeMillis()
+        val metered = NetworkMonitor.isMetered(App.context)
 
         for (item in queue) {
             val file = File(item.path)
@@ -57,17 +59,8 @@ object UploadWorker {
                 App.removeQueued(item.path)
                 continue
             }
-            // Abandoned entries never auto-retry; an explicit send revives them.
-            if (item.abandoned) continue
-            if (item.attempts > 0) {
-                if (now - item.lastAttemptAt < BackoffPolicy.delayFor(item.attempts)) continue
-            }
-            // Metered-network gate: hold wifiOnly entries until Wi-Fi.
-            if (item.wifiOnly && NetworkMonitor.isMetered(App.context)) continue
-            // Held for review: only an explicit send (drawer/queue screen)
-            // releases it. A failed inline attempt (attempts > 0) re-enters
-            // the normal retry path.
-            if (item.holdForReview && item.attempts == 0) continue
+            // Abandoned, backoff, Wi-Fi-only, and review-only gates.
+            if (!QueuePolicy.canAttempt(item, now, metered)) continue
 
             // One sender at a time: skip if the inline submit already owns
             // this file (or vice versa). Prevents double uploads.
