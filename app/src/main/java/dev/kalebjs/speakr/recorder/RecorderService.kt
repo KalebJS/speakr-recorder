@@ -112,14 +112,14 @@ class RecorderService : Service() {
     private fun startCapture() {
         val dir = File(getExternalFilesDir(null), "recordings").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())
-        // Reserve the name: two starts in the same millisecond must not mux
-        // into one file. createNewFile() is atomic and fails if it exists.
-        var file = File(dir, "speakr-$stamp.m4a")
-        var suffix = 2
-        while (!file.createNewFile()) {
-            require(suffix < 1000) { "Could not reserve recording file" }
-            file = File(dir, "speakr-$stamp-$suffix.m4a")
-            suffix++
+        val file = try {
+            reserveRecordingFile(dir, stamp)
+        } catch (_: Exception) {
+            // Reservation can fail when external storage is unavailable; that
+            // must not crash the service.
+            App.toast("Could not start recorder (storage unavailable)")
+            stopSelf()
+            return
         }
         outputFile = file
         totalSamples = 0L
@@ -175,6 +175,22 @@ class RecorderService : Service() {
             state = State.IDLE
             stopSelf()
         }
+    }
+
+    /**
+     * Reserve a fresh output name. Two starts in the same millisecond must not
+     * mux into one file, so createNewFile() is the atomic claim; a numeric
+     * suffix covers the rare same-millisecond collision.
+     */
+    private fun reserveRecordingFile(dir: File, stamp: String): File {
+        var file = File(dir, "speakr-$stamp.m4a")
+        var suffix = 2
+        while (!file.createNewFile()) {
+            require(suffix < 1000) { "Could not reserve recording file" }
+            file = File(dir, "speakr-$stamp-$suffix.m4a")
+            suffix++
+        }
+        return file
     }
 
     private fun pauseCapture() {
