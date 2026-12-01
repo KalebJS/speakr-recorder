@@ -35,4 +35,28 @@ class QueueTransitionTest {
         assertEquals(BackoffPolicy.MAX_ATTEMPTS, next.attempts)
         assertTrue(next.abandoned)
     }
+
+    @Test
+    fun `below the budget the entry stays retryable`() {
+        val next = QueueTransition.afterFailure(entry(BackoffPolicy.MAX_ATTEMPTS - 2), now = 5_000L)
+        assertEquals(BackoffPolicy.MAX_ATTEMPTS - 1, next.attempts)
+        assertFalse(next.abandoned)
+    }
+
+    @Test
+    fun `the transition preserves the rest of the entry`() {
+        val original = entry(1).copy(
+            tagIds = listOf(3L, 4L),
+            wifiOnly = true,
+            holdForReview = true,
+        )
+
+        val next = QueueTransition.afterFailure(original, now = 9_000L)
+
+        assertEquals(original.path, next.path)
+        assertEquals(original.tagIds, next.tagIds)
+        assertTrue(next.wifiOnly)
+        assertTrue(next.holdForReview)
+        assertEquals(9_000L, next.lastAttemptAt)
+    }
 }

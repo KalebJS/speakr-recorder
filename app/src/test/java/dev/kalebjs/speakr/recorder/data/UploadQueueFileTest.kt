@@ -137,6 +137,7 @@ class UploadQueueFileTest {
         stop.set(true)
         readers.forEach { it.join(10_000) }
 
+        assertTrue("a reader did not stop", readers.none { it.isAlive })
         assertTrue(failures.toString(), failures.isEmpty())
         assertFalse(
             "no read should have quarantined the queue",

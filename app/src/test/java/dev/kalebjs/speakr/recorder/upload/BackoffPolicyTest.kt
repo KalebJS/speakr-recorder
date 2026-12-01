@@ -21,4 +21,9 @@ class BackoffPolicyTest {
         assertEquals(30L * 60_000L, BackoffPolicy.delayFor(6))
         assertEquals(30L * 60_000L, BackoffPolicy.delayFor(10))
     }
+
+    @Test
+    fun `large attempt counts cannot overflow the delay`() {
+        assertEquals(30L * 60_000L, BackoffPolicy.delayFor(Int.MAX_VALUE))
+    }
 }
