@@ -194,6 +194,12 @@ class LiveTranscriber(
         recognizer?.setRecognitionListener(listener)
     }
 
+    /**
+     * The EXTRA_AUDIO_SOURCE* extras require API 33. On API 29–32 they are
+     * ignored, so the recognizer may listen to the microphone directly instead
+     * of the pipe. Device verification is still pending (plan open question 5);
+     * do not assume the tee is in use below API 33.
+     */
     private fun buildAudioIntent(readEnd: ParcelFileDescriptor): Intent =
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
