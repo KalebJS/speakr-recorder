@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import android.util.Log
 import androidx.lifecycle.LiveData
+import dev.kalebjs.speakr.recorder.update.isNewer
 import androidx.lifecycle.MutableLiveData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -107,9 +108,9 @@ object SelfUpdate {
         }.start()
     }
 
-    /** Simple and robust: any tag != 'v' + current versionName means update. */
+    /** Only a numerically newer release counts; dev/ahead builds stay quiet. */
     private fun isUpdateAvailable(tag: String): Boolean =
-        tag != "v" + BuildConfig.VERSION_NAME
+        isNewer(tag, BuildConfig.VERSION_NAME)
 
     private fun parseRelease(body: String): UpdateInfo? = try {
         val obj = json.parseToJsonElement(body).jsonObject
