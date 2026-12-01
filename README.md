@@ -30,7 +30,32 @@ microphone, not calls.
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requirements: JDK 17+, Android SDK (platform 36, build-tools 36).
+Requirements: JDK 17+, Android SDK (platform 37.2, build-tools 37.0.0).
+The Gradle wrapper pins the build toolchain; set `ANDROID_HOME` to your SDK.
+
+Run the full check suite before pushing:
+
+```
+./gradlew ktlintCheck detekt lint test assembleDebug
+```
+
+CI runs the same command and publishes the debug APK as an artifact. Pushing a
+`v*` tag creates a GitHub release with `app-debug.apk` attached, which is the
+asset the in-app updater looks for.
+
+## Release signing
+
+Releases are currently debug-signed with the committed `debug.keystore`
+(password `android`). That keeps upgrades installable across machines and
+matches what the self-updater downloads, but it means anyone with publish
+access can ship an APK that installs over existing installs. This is a
+deliberate tradeoff for a personal, self-hosted tool; switch to a CI-secret
+release key before distributing it more widely.
+
+`androidx.security:security-crypto` is pinned to its final 1.1.0 release.
+Jetpack Security is deprecated upstream, so `SettingsRepository` is the place
+to migrate to a small Keystore-backed AES-GCM preference store if the library
+stops working; the encrypted-file format must be migrated at the same time.
 
 ## Using
 
