@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.3](https://github.com/KalebJS/speakr-recorder/compare/v1.6.2...v1.6.3) (2026-12-01)
+
+### Bug Fixes
+
+* **ui:** make the whole transcript header tappable ([cf2ede2](https://github.com/KalebJS/speakr-recorder/commit/cf2ede206e1cc96792dfd8a049c5d0dcdb322013))
+
 ## [1.6.2](https://github.com/KalebJS/speakr-recorder/compare/v1.6.1...v1.6.2) (2026-12-01)
 
 ### Bug Fixes
