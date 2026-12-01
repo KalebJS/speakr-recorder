@@ -50,6 +50,10 @@ android {
         abortOnError = true
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
+        // Dependency freshness is a maintenance task, not a CI gate; the
+        // baselines for these checks also store absolute paths outside the
+        // module, so they would not match on another checkout.
+        disable += setOf("NewerVersionAvailable", "GradleDependency")
     }
 }
 
