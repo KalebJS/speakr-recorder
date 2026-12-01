@@ -54,6 +54,13 @@ class LiveTranscriber(
     private val pipeLock = Object()
     private var pipeOut: OutputStream? = null
 
+    /**
+     * Reused PCM16 → little-endian byte buffer. Only the capture thread calls
+     * [writePcm], so no lock is needed; the buffer grows once to the largest
+     * chunk seen and is then allocation-free.
+     */
+    private var scratch = ByteArray(0)
+
     /** Finals from earlier sessions of this recording, space-joined. */
     private val accumulated = StringBuilder()
     private var failStreak = 0
@@ -94,7 +101,9 @@ class LiveTranscriber(
         if (!available || sampleCount <= 0) return
         val out = synchronized(pipeLock) { pipeOut } ?: return
         val n = sampleCount.coerceAtMost(samples.size)
-        val bytes = ByteArray(n * 2)
+        val size = n * 2
+        if (scratch.size < size) scratch = ByteArray(size)
+        val bytes = scratch
         var b = 0
         for (i in 0 until n) {
             val v = samples[i].toInt()
@@ -102,7 +111,7 @@ class LiveTranscriber(
             bytes[b++] = (v shr 8).toByte()
         }
         try {
-            out.write(bytes)
+            out.write(bytes, 0, size)
         } catch (_: IOException) {
             synchronized(pipeLock) {
                 try { pipeOut?.close() } catch (_: IOException) {}
