@@ -11,12 +11,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.data.Tag
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -53,9 +54,11 @@ internal fun SubmissionDrawer(
             }
             Text(
                 when {
-                    recording && !paused -> "Recording… ${formatElapsed(elapsed)}"
-                    recording && paused -> "Paused — ${formatElapsed(elapsed)}"
-                    else -> "Ready to send"
+                    recording && !paused ->
+                        stringResource(R.string.drawer_recording, formatElapsed(elapsed))
+                    recording && paused ->
+                        stringResource(R.string.drawer_paused, formatElapsed(elapsed))
+                    else -> stringResource(R.string.drawer_ready)
                 },
                 style = MaterialTheme.typography.titleMedium
             )
@@ -63,10 +66,10 @@ internal fun SubmissionDrawer(
 
         Text(
             when {
-                recording && !paused -> "Recording continues in the background. Pause or stop it to enable sending."
-                recording && paused -> "Recording is paused. Sending will finish the session and upload."
-                uploading -> "Uploading…"
-                else -> "Pick one or more tags (optional), then send to your Speakr."
+                recording && !paused -> stringResource(R.string.drawer_recording_body)
+                recording && paused -> stringResource(R.string.drawer_paused_body)
+                uploading -> stringResource(R.string.drawer_uploading)
+                else -> stringResource(R.string.drawer_pick_tags)
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -92,13 +95,13 @@ internal fun SubmissionDrawer(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Spacer(Modifier.width(12.dp))
-                Text("Uploading…")
+                Text(stringResource(R.string.drawer_uploading))
             } else {
                 Text(
                     when {
-                        recording && !paused -> "Stop recording to send"
-                        recording && paused -> "Finish & send to Speakr"
-                        else -> "Send to Speakr"
+                        recording && !paused -> stringResource(R.string.drawer_stop_to_send)
+                        recording && paused -> stringResource(R.string.drawer_finish_and_send)
+                        else -> stringResource(R.string.drawer_send)
                     }
                 )
             }
@@ -108,7 +111,10 @@ internal fun SubmissionDrawer(
             enabled = path != null && !uploading && (!recording || paused),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
-            Text("Discard recording", color = MaterialTheme.colorScheme.error)
+            Text(
+                stringResource(R.string.drawer_discard),
+                color = MaterialTheme.colorScheme.error
+            )
         }
     }
 }
@@ -123,7 +129,7 @@ private fun TagChipRow(
 ) {
     if (tags.isEmpty()) {
         Text(
-            "No tags available — they sync when your server is reachable. You can still send without a tag.",
+            stringResource(R.string.drawer_no_tags),
             style = MaterialTheme.typography.bodySmall
         )
         return

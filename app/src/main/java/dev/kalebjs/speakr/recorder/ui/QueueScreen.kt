@@ -7,14 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainViewModel
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import java.io.File
 
@@ -36,22 +35,24 @@ internal fun QueueScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onBack) { Text("← Back") }
+                TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (onMetered) "On mobile data" else "On Wi-Fi",
+                    stringResource(
+                        if (onMetered) R.string.queue_on_mobile else R.string.queue_on_wifi
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                "Upload queue",
+                stringResource(R.string.queue_title),
                 style = MaterialTheme.typography.headlineSmall
             )
             if (items.isEmpty()) {
                 Spacer(Modifier.height(32.dp))
                 Text(
-                    "Nothing queued — recordings appear here until they're sent.",
+                    stringResource(R.string.queue_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -79,11 +80,11 @@ private fun QueueItemCard(
     val file = remember(item.path) { File(item.path) }
     val sizeMb = if (file.exists()) file.length() / (1024.0 * 1024.0) else 0.0
     val status = when {
-        item.abandoned -> "Failed — copy saved to Downloads"
-        item.wifiOnly && onMetered -> "Waiting for Wi-Fi"
-        item.attempts > 0 -> "Failed ${item.attempts}× — will retry"
-        item.holdForReview -> "Ready to review"
-        else -> "Queued"
+        item.abandoned -> stringResource(R.string.queue_status_abandoned)
+        item.wifiOnly && onMetered -> stringResource(R.string.queue_status_waiting_wifi)
+        item.attempts > 0 -> stringResource(R.string.queue_status_retrying, item.attempts)
+        item.holdForReview -> stringResource(R.string.queue_status_review)
+        else -> stringResource(R.string.queue_status_queued)
     }
     Column(
         modifier = Modifier
@@ -98,17 +99,24 @@ private fun QueueItemCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            "$status · %.1f MB".format(sizeMb),
+            stringResource(
+                R.string.queue_item_meta,
+                status,
+                "%.1f MB".format(sizeMb)
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSendNow) {
-                Text("Send now")
+                Text(stringResource(R.string.action_send_now))
             }
             OutlinedButton(onClick = onDelete) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(R.string.action_delete),
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }

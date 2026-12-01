@@ -72,12 +72,12 @@ class MainViewModel : ViewModel() {
             try {
                 val name = SpeakrApi(url.trimEnd('/'), token.trim()).me()
                 withContext(Dispatchers.Main) {
-                    testResult.value = "Connected as $name"
+                    testResult.value = App.context.getString(R.string.setup_connected, name)
                     testing.value = false
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    testError.value = e.message ?: "Connection failed"
+                    testError.value = e.message ?: App.context.getString(R.string.setup_connection_failed)
                     testing.value = false
                 }
             }
@@ -150,7 +150,7 @@ class MainViewModel : ViewModel() {
                     PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
                 )
             }
-            UiEvents.emit(UiEvent.Toast("Waiting for Wi-Fi"))
+            UiEvents.emit(UiEvent.Toast(App.context.getString(R.string.upload_waiting_for_wifi)))
             // Only this file's review target is consumed, not a newer session's.
             App.recorder.clearSessionPath(p.path)
         }
@@ -160,7 +160,7 @@ class MainViewModel : ViewModel() {
         if (uploadingPath.value != null) return
         // One sender at a time: the worker may already own this file.
         if (!App.sendArbiter.claim(path)) {
-            UiEvents.emit(UiEvent.Toast("Already sending…"))
+            UiEvents.emit(UiEvent.Toast(App.context.getString(R.string.upload_already_sending)))
             return
         }
         uploadingPath.value = path
@@ -195,9 +195,9 @@ class MainViewModel : ViewModel() {
                     // alert the user; the retry queue keeps trying anyway.
                     val savedName = App.saveRecordingToDownloads(path)
                     val retryMsg = if (savedName != null) {
-                        "Upload failed — a copy is saved in Downloads as \"$savedName\". It will still retry automatically."
+                        App.context.getString(R.string.upload_failed_saved, savedName)
                     } else {
-                        "Upload failed — will retry automatically"
+                        App.context.getString(R.string.upload_failed_retry)
                     }
                     UiEvents.emit(UiEvent.UploadFailed(retryMsg))
                     UploadWorker.kick()
@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
                 // Permanently denied: the snackbar offers a route to Settings.
                 UiEvents.emit(UiEvent.MicPermissionBlocked)
             } else {
-                UiEvents.emit(UiEvent.Toast("Microphone permission is required to record"))
+                UiEvents.emit(UiEvent.Toast(getString(R.string.permission_mic_required)))
             }
         }
 

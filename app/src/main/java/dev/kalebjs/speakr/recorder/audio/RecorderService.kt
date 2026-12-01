@@ -17,6 +17,7 @@ import android.media.MediaRecorder
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainActivity
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
@@ -59,7 +60,7 @@ class RecorderService : Service() {
         when (intent?.action) {
             ACTION_START -> {
                 if (state == State.IDLE) {
-                    notifyForeground("Recording…")
+                    notifyForeground(getString(R.string.notification_recording))
                     startCapture()
                 }
             }
@@ -87,7 +88,11 @@ class RecorderService : Service() {
     private fun notifyForeground(text: String) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Recording", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.notification_channel_recording),
+                NotificationManager.IMPORTANCE_LOW
+            )
         )
         val stopIntent = PendingIntent.getService(
             this, 1,
@@ -101,12 +106,18 @@ class RecorderService : Service() {
         )
         val notification: Notification =
             Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("Speakr Recorder")
+                .setContentTitle(getString(R.string.notification_recording_title))
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .setOngoing(true)
                 .setContentIntent(openApp)
-                .addAction(Notification.Action.Builder(null, "Stop", stopIntent).build())
+                .addAction(
+                    Notification.Action.Builder(
+                        null,
+                        getString(R.string.notification_stop),
+                        stopIntent
+                    ).build()
+                )
                 .build()
         startForeground(
             NOTIF_ID, notification,
@@ -122,7 +133,7 @@ class RecorderService : Service() {
         } catch (_: Exception) {
             // Reservation can fail when external storage is unavailable; that
             // must not crash the service.
-            UiEvents.emit(UiEvent.Toast("Could not start recorder (storage unavailable)"))
+            UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_start_storage)))
             stopSelf()
             return
         }
@@ -172,7 +183,7 @@ class RecorderService : Service() {
             try { transcriber?.stop() } catch (_: Exception) {}
             transcriber = null
             cleanupMedia(keepFile = false)
-            UiEvents.emit(UiEvent.Toast("Could not start recorder (mic busy?)"))
+            UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_start_mic_busy)))
             state = State.IDLE
             stopSelf()
         }
@@ -184,7 +195,7 @@ class RecorderService : Service() {
         transcriber?.pause()
         state = State.PAUSED
         App.recorder.onPaused(true)
-        notifyForeground("Paused — tap ▲ to review")
+        notifyForeground(getString(R.string.notification_paused))
     }
 
     private fun resumeCapture() {
@@ -193,7 +204,7 @@ class RecorderService : Service() {
         transcriber?.resume()
         state = State.RECORDING
         App.recorder.onPaused(false)
-        notifyForeground("Recording…")
+        notifyForeground(getString(R.string.notification_recording))
     }
 
     /** Capture loop: PCM in -> encoder -> muxer. Handles pause (no reads) and EOS. */
@@ -328,12 +339,12 @@ class RecorderService : Service() {
                                     )
                                 )
                             }
-                            UiEvents.emit(UiEvent.Toast("Saved — open ▲ to review and send"))
+                            UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_saved)))
                         }
                         // sendArmed: the drawer's submit() is already the sender.
                     } else {
                         f.delete()
-                        UiEvents.emit(UiEvent.Toast("Recording failed — nothing saved"))
+                        UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_failed)))
                     }
                 }
                 if (!App.sendArbiter.sendArmed) {

@@ -1,3 +1,120 @@
 <resources>
     <string name="app_name">Speakr Recorder</string>
+
+    <!-- Shared actions -->
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry_now">Retry now</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_send_now">Send now</string>
+    <string name="action_back">← Back</string>
+    <string name="action_update">Update</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <!-- Permissions -->
+    <string name="permission_mic_required">Microphone permission is required to record</string>
+    <string name="permission_mic_blocked">Microphone permission is blocked — enable it in Settings to record</string>
+
+    <!-- Record screen -->
+    <string name="record_tap_to_record">Tap to record</string>
+    <string name="record_status_recording">Recording — tap to pause</string>
+    <string name="record_status_paused">Paused — tap to resume</string>
+    <string name="record_status_review">Tap the handle to send, or resume</string>
+    <string name="record_status_queued">%1$d queued — tap to review</string>
+    <string name="record_pending_chip">%1$d pending</string>
+    <string name="record_drawer_tags">Tags &amp; send</string>
+    <string name="record_drawer_review">Review recording</string>
+    <string name="record_success">Sent to Speakr</string>
+    <string name="record_uploading">Uploading to Speakr…</string>
+    <string name="record_update_available">Update available — %1$s</string>
+    <string name="record_update_downloading_toast">Downloading update…</string>
+
+    <!-- Record button / accessibility -->
+    <string name="cd_record_start">Start recording</string>
+    <string name="cd_record_pause">Pause recording</string>
+    <string name="cd_record_resume">Resume recording</string>
+    <string name="cd_open_settings">Open settings</string>
+    <string name="cd_dismiss_update">Dismiss update</string>
+    <string name="cd_tag_chip">Tag %1$s</string>
+
+    <!-- Mobile-data prompt -->
+    <string name="metered_title">On mobile data</string>
+    <string name="metered_body">Uploading now will use your phone\'s data connection. Wait for Wi-Fi instead? The recording stays queued and sends automatically.</string>
+    <string name="metered_upload_now">Upload now</string>
+    <string name="metered_wait">Wait for Wi-Fi</string>
+
+    <!-- Upload failures -->
+    <string name="upload_failed_title">Upload failed</string>
+    <string name="upload_failed_retry">Upload failed — will retry automatically</string>
+    <string name="upload_failed_saved">Upload failed — a copy is saved in Downloads as \"%1$s\". It will still retry automatically.</string>
+    <string name="upload_failed_after_saved">Upload failed after %1$d attempts — a copy is saved in Downloads as \"%2$s\".</string>
+    <string name="upload_failed_after_kept">Upload failed after %1$d attempts — kept on device</string>
+    <string name="upload_rejected">Upload rejected — check your API token in Settings</string>
+    <string name="upload_sent">Sent to Speakr</string>
+    <string name="upload_already_sending">Already sending…</string>
+    <string name="upload_waiting_for_wifi">Waiting for Wi-Fi</string>
+
+    <!-- Update flow -->
+    <string name="update_installed">Update installed</string>
+    <string name="update_downloading">Downloading update… %1$d%%</string>
+    <string name="update_installing">Installing update…</string>
+    <string name="update_unknown_sources_title">Allow the update to install</string>
+    <string name="update_unknown_sources_body">Android blocks apps from installing other apps by default.\n\nTo allow it:\n\nSettings → Apps → Speakr Recorder → Install unknown apps → Allow from this source.\n\nThen tap Update again — the download is kept and the install confirm dialog will appear.</string>
+
+    <!-- Queue -->
+    <string name="queue_title">Upload queue</string>
+    <string name="queue_on_wifi">On Wi-Fi</string>
+    <string name="queue_on_mobile">On mobile data</string>
+    <string name="queue_empty">Nothing queued — recordings appear here until they\'re sent.</string>
+    <string name="queue_status_abandoned">Failed — copy saved to Downloads</string>
+    <string name="queue_status_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="queue_status_retrying">Failed %1$d× — will retry</string>
+    <string name="queue_status_review">Ready to review</string>
+    <string name="queue_status_queued">Queued</string>
+    <string name="queue_item_meta">%1$s · %2$s</string>
+
+    <!-- Submission drawer -->
+    <string name="drawer_recording">Recording… %1$s</string>
+    <string name="drawer_paused">Paused — %1$s</string>
+    <string name="drawer_ready">Ready to send</string>
+    <string name="drawer_recording_body">Recording continues in the background. Pause or stop it to enable sending.</string>
+    <string name="drawer_paused_body">Recording is paused. Sending will finish the session and upload.</string>
+    <string name="drawer_uploading">Uploading…</string>
+    <string name="drawer_pick_tags">Pick one or more tags (optional), then send to Speakr.</string>
+    <string name="drawer_stop_to_send">Stop recording to send</string>
+    <string name="drawer_finish_and_send">Finish &amp; send to Speakr</string>
+    <string name="drawer_send">Send to Speakr</string>
+    <string name="drawer_discard">Discard recording</string>
+    <string name="drawer_no_tags">No tags available — they sync when your server is reachable. You can still send without a tag.</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Set up your Speakr</string>
+    <string name="setup_intro">Point the recorder at your self-hosted Speakr instance. Create an API token in Speakr under Settings → API Tokens.</string>
+    <string name="setup_server_url">Server URL</string>
+    <string name="setup_server_url_placeholder">https://your-speakr-instance.example.com</string>
+    <string name="setup_http_warning">Unencrypted — your API token will be sent in the clear on this network.</string>
+    <string name="setup_api_token">API token</string>
+    <string name="setup_api_token_placeholder">Paste your Speakr API token</string>
+    <string name="setup_invalid">Enter a valid URL (https://…) and token</string>
+    <string name="setup_testing">Testing…</string>
+    <string name="setup_test">Test connection</string>
+    <string name="setup_connected">Connected as %1$s</string>
+    <string name="setup_connection_failed">Connection failed</string>
+    <string name="setup_auto_update">Auto-check for updates</string>
+    <string name="setup_auto_update_body">Check GitHub Releases for a newer version of this app when it opens.</string>
+    <string name="setup_save">Save and start</string>
+    <string name="setup_token_note">Your token is stored encrypted on this device and sent only to your Speakr server.</string>
+
+    <!-- Notifications and recorder service -->
+    <string name="notification_channel_recording">Recording</string>
+    <string name="notification_recording_title">Speakr Recorder</string>
+    <string name="notification_recording">Recording…</string>
+    <string name="notification_paused">Paused — open the app to review</string>
+    <string name="notification_stop">Stop</string>
+    <string name="recorder_start_storage">Could not start recorder (storage unavailable)</string>
+    <string name="recorder_start_mic_busy">Could not start recorder (mic busy?)</string>
+    <string name="recorder_saved">Saved — open the app to review and send</string>
+    <string name="recorder_failed">Recording failed — nothing saved</string>
 </resources>

@@ -14,11 +14,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kalebjs.speakr.recorder.R
 
 @Composable
 internal fun RecordButton(
@@ -38,16 +39,17 @@ internal fun RecordButton(
         },
         animationSpec = tween(250), label = "color"
     )
+    val description = stringResource(
+        when {
+            recording && !paused -> R.string.cd_record_pause
+            paused -> R.string.cd_record_resume
+            else -> R.string.cd_record_start
+        }
+    )
     Box(
         modifier = modifier
             .size(size.dp)
-            .semantics {
-                contentDescription = when {
-                    recording && !paused -> "Pause recording"
-                    paused -> "Resume recording"
-                    else -> "Start recording"
-                }
-            }
+            .semantics { contentDescription = description }
             .background(color, CircleShape)
             .border(4.dp, MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .clickable(onClick = onClick),

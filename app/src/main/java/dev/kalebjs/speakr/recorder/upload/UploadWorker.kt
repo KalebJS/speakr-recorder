@@ -1,6 +1,7 @@
 package dev.kalebjs.speakr.recorder.upload
 
 import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
@@ -55,7 +56,7 @@ object UploadWorker {
                 api.upload(file, item.tagIds)
                 App.queue.remove(item.path)
                 file.delete()
-                UiEvents.emit(UiEvent.Toast("Sent to Speakr"))
+                UiEvents.emit(UiEvent.Toast(App.context.getString(R.string.upload_sent)))
             } catch (e: SpeakrException) {
                 val updated = QueueTransition.afterFailure(item, now)
                 // Always persist the attempt. Persisting only the retry case was
@@ -67,9 +68,16 @@ object UploadWorker {
                     UiEvents.emit(
                         UiEvent.UploadFailed(
                             if (savedName != null) {
-                                "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — a copy is saved in Downloads as \"$savedName\"."
+                                App.context.getString(
+                                    R.string.upload_failed_after_saved,
+                                    BackoffPolicy.MAX_ATTEMPTS,
+                                    savedName
+                                )
                             } else {
-                                "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — kept on device"
+                                App.context.getString(
+                                    R.string.upload_failed_after_kept,
+                                    BackoffPolicy.MAX_ATTEMPTS
+                                )
                             }
                         )
                     )
@@ -79,7 +87,7 @@ object UploadWorker {
                 // next kick instead of hammering every entry in the queue.
                 if (e is SpeakrException.Unauthorized) {
                     UiEvents.emit(
-                        UiEvent.UploadFailed("Upload rejected — check your API token in Settings")
+                        UiEvent.UploadFailed(App.context.getString(R.string.upload_rejected))
                     )
                 }
                 if (e.isUnrecoverable) break

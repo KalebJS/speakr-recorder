@@ -20,12 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.MainViewModel
 import dev.kalebjs.speakr.recorder.audio.RecorderService
 import dev.kalebjs.speakr.recorder.data.Tag
@@ -76,6 +78,10 @@ fun RecordScreen(
     var uploadFailure by remember { mutableStateOf<String?>(null) }
     var sendPromptPath by remember { mutableStateOf<String?>(null) }
 
+    val updateInstalledMessage = stringResource(R.string.update_installed)
+    val micBlockedMessage = stringResource(R.string.permission_mic_blocked)
+    val openSettingsLabel = stringResource(R.string.action_open_settings)
+
     // One collector for every one-shot event. State (recording, queue, tags,
     // update progress) is collected from its StateFlow above.
     LaunchedEffect(Unit) {
@@ -86,11 +92,11 @@ fun RecordScreen(
                 is UiEvent.UploadFailed -> uploadFailure = event.message
                 is UiEvent.SendPrompt -> sendPromptPath = event.path
                 is UiEvent.UpdateInstalled ->
-                    scope.launch { snackbar.showSnackbar("Update installed") }
+                    scope.launch { snackbar.showSnackbar(updateInstalledMessage) }
                 is UiEvent.MicPermissionBlocked -> scope.launch {
                     val result = snackbar.showSnackbar(
-                        message = "Microphone permission is blocked — enable it in Settings to record",
-                        actionLabel = "Open settings",
+                        message = micBlockedMessage,
+                        actionLabel = openSettingsLabel,
                         withDismissAction = true,
                         duration = SnackbarDuration.Long
                     )
@@ -291,7 +297,7 @@ fun RecordScreen(
                 Text("✓", fontSize = 44.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Sent to Speakr",
+                    stringResource(R.string.record_success),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -322,7 +328,7 @@ fun RecordScreen(
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "Uploading to Speakr…",
+                    stringResource(R.string.record_uploading),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -336,14 +342,14 @@ fun RecordScreen(
                 sendPromptPath = null
                 vm.cancelPrompt()
             },
-            title = { Text("On mobile data") },
-            text = { Text("Uploading now will use your phone's data connection. Wait for Wi-Fi instead? The recording stays queued and sends automatically.") },
+            title = { Text(stringResource(R.string.metered_title)) },
+            text = { Text(stringResource(R.string.metered_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     sendPromptPath = null
                     vm.confirmSendNow()
                 }) {
-                    Text("Upload now")
+                    Text(stringResource(R.string.metered_upload_now))
                 }
             },
             dismissButton = {
@@ -351,7 +357,7 @@ fun RecordScreen(
                     sendPromptPath = null
                     vm.waitForWifi()
                 }) {
-                    Text("Wait for Wi-Fi")
+                    Text(stringResource(R.string.metered_wait))
                 }
             }
         )
@@ -361,11 +367,11 @@ fun RecordScreen(
     uploadFailure?.let { msg ->
         AlertDialog(
             onDismissRequest = { uploadFailure = null },
-            title = { Text("Upload failed") },
+            title = { Text(stringResource(R.string.upload_failed_title)) },
             text = { Text(msg) },
             confirmButton = {
                 TextButton(onClick = { uploadFailure = null }) {
-                    Text("OK")
+                    Text(stringResource(R.string.action_ok))
                 }
             },
             dismissButton = {
@@ -373,7 +379,7 @@ fun RecordScreen(
                     uploadFailure = null
                     UploadWorker.kick()
                 }) {
-                    Text("Retry now")
+                    Text(stringResource(R.string.action_retry_now))
                 }
             }
         )
@@ -405,8 +411,9 @@ fun RecordScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(
                     when (updatePhase) {
-                        UpdatePhase.DOWNLOADING -> "Downloading update… $updateProgress%"
-                        else -> "Installing update…"
+                        UpdatePhase.DOWNLOADING ->
+                            stringResource(R.string.update_downloading, updateProgress)
+                        else -> stringResource(R.string.update_installing)
                     },
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -419,17 +426,8 @@ fun RecordScreen(
     if (needsUnknownSource) {
         AlertDialog(
             onDismissRequest = { SelfUpdate.clearUnknownSourceFlag() },
-            title = { Text("Allow the update to install") },
-            text = {
-                Text(
-                    "Android blocks apps from installing other apps by default. " +
-                        "To allow it:\n\n" +
-                        "Settings → Apps → Speakr Recorder → Install unknown apps → " +
-                        "Allow from this source.\n\n" +
-                        "Then tap Update again — the download is kept and the " +
-                        "install confirm dialog will appear."
-                )
-            },
+            title = { Text(stringResource(R.string.update_unknown_sources_title)) },
+            text = { Text(stringResource(R.string.update_unknown_sources_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     SelfUpdate.clearUnknownSourceFlag()
@@ -439,12 +437,12 @@ fun RecordScreen(
                         App.context.startActivity(intent)
                     }
                 }) {
-                    Text("Open settings")
+                    Text(stringResource(R.string.action_open_settings))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { SelfUpdate.clearUnknownSourceFlag() }) {
-                    Text("Not now")
+                    Text(stringResource(R.string.action_not_now))
                 }
             }
         )
@@ -487,6 +485,7 @@ private fun MainLayout(
     onOpenDrawer: () -> Unit,
     onOpenQueue: () -> Unit
 ) {
+    val downloadingMessage = stringResource(R.string.record_update_downloading_toast)
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -500,7 +499,7 @@ private fun MainLayout(
             if (pendingCount > 0) {
                 AssistChip(
                     onClick = onOpenQueue,
-                    label = { Text("$pendingCount pending") }
+                    label = { Text(stringResource(R.string.record_pending_chip, pendingCount)) }
                 )
             } else {
                 Spacer(Modifier.width(8.dp))
@@ -535,7 +534,7 @@ private fun MainLayout(
             UpdateBannerCard(
                 update = updateInfo,
                 onUpdate = {
-                    UiEvents.emit(UiEvent.Toast("Downloading update…"))
+                    UiEvents.emit(UiEvent.Toast(downloadingMessage))
                     SelfUpdate.downloadAndInstall()
                 },
                 onDismiss = { SelfUpdate.dismiss() }
@@ -549,11 +548,11 @@ private fun MainLayout(
             Spacer(Modifier.height(24.dp))
             Text(
                 text = when {
-                    recording && !paused -> "Recording — tap to pause"
-                    recording && paused -> "Paused — tap to resume"
-                    pendingPath != null -> "Tap ▲ to send, or resume"
-                    pendingCount > 0 -> "$pendingCount queued — tap to review"
-                    else -> "Tap to record"
+                    recording && !paused -> stringResource(R.string.record_status_recording)
+                    recording && paused -> stringResource(R.string.record_status_paused)
+                    pendingPath != null -> stringResource(R.string.record_status_review)
+                    pendingCount > 0 -> stringResource(R.string.record_status_queued, pendingCount)
+                    else -> stringResource(R.string.record_tap_to_record)
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -561,7 +560,12 @@ private fun MainLayout(
         }
 
         if (recording || pendingPath != null) {
-            DrawerHandle(onClick = onOpenDrawer, label = if (recording) "Tags & send" else "Review recording")
+            DrawerHandle(
+                onClick = onOpenDrawer,
+                label = stringResource(
+                    if (recording) R.string.record_drawer_tags else R.string.record_drawer_review
+                )
+            )
         } else {
             Spacer(Modifier.height(8.dp))
         }
@@ -609,13 +613,16 @@ private fun UpdateBannerCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Update available — ${update?.tag?.removePrefix("v") ?: ""}",
+                text = stringResource(
+                    R.string.record_update_available,
+                    update?.tag?.removePrefix("v") ?: ""
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = onUpdate) {
-                Text("Update")
+                Text(stringResource(R.string.action_update))
             }
             TextButton(onClick = onDismiss) {
                 Text("✕")

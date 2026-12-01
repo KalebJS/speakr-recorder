@@ -7,11 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainViewModel
+import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
@@ -28,6 +30,7 @@ fun SetupScreen(
     val testing = vm.testing.value
     val testResult = vm.testResult.value
     val testError = vm.testError.value
+    val invalidUrlMessage = stringResource(R.string.setup_invalid)
 
     Column(
         modifier = modifier
@@ -36,9 +39,12 @@ fun SetupScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Set up your Speakr", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Point the recorder at your self-hosted Speakr instance. Create an API token in Speakr under Settings → API Tokens.",
+            stringResource(R.string.setup_title),
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Text(
+            stringResource(R.string.setup_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -46,15 +52,15 @@ fun SetupScreen(
         OutlinedTextField(
             value = url,
             onValueChange = { url = it },
-            label = { Text("Server URL") },
-            placeholder = { Text("https://your-speakr-instance.example.com") },
+            label = { Text(stringResource(R.string.setup_server_url)) },
+            placeholder = { Text(stringResource(R.string.setup_server_url_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         if (url.trim().startsWith("http://", ignoreCase = true)) {
             Text(
-                "Unencrypted — your API token will be sent in the clear on this network.",
+                stringResource(R.string.setup_http_warning),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -63,8 +69,8 @@ fun SetupScreen(
         OutlinedTextField(
             value = token,
             onValueChange = { token = it },
-            label = { Text("API token") },
-            placeholder = { Text("Paste your Speakr API token") },
+            label = { Text(stringResource(R.string.setup_api_token)) },
+            placeholder = { Text(stringResource(R.string.setup_api_token_placeholder)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
@@ -76,12 +82,16 @@ fun SetupScreen(
                     if (SpeakrApi.baseUrlOk(url.trim()) && token.isNotBlank()) {
                         vm.testConnection(url, token)
                     } else {
-                        vm.testError.value = "Enter a valid URL (https://…) and token"
+                        vm.testError.value = invalidUrlMessage
                     }
                 },
                 enabled = !testing
             ) {
-                Text(if (testing) "Testing…" else "Test connection")
+                Text(
+                    stringResource(
+                        if (testing) R.string.setup_testing else R.string.setup_test
+                    )
+                )
             }
             when {
                 testResult != null -> Text(
@@ -103,9 +113,12 @@ fun SetupScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Auto-check for updates", style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "Check GitHub Releases for a newer version of this app when it opens.",
+                    stringResource(R.string.setup_auto_update),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    stringResource(R.string.setup_auto_update_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -128,15 +141,15 @@ fun SetupScreen(
             enabled = url.isNotBlank() && token.isNotBlank(),
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Save and start")
+            Text(stringResource(R.string.setup_save))
         }
 
         TextButton(onClick = onCancel, enabled = settings.isConfigured) {
-            Text("Cancel")
+            Text(stringResource(R.string.action_cancel))
         }
 
         Text(
-            "Your token is stored encrypted on this device and sent only to your Speakr server.",
+            stringResource(R.string.setup_token_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
