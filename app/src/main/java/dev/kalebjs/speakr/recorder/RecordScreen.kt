@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.livedata.observeAsState
+import dev.kalebjs.speakr.recorder.ui.blockTouches
 import dev.kalebjs.speakr.recorder.ui.formatElapsed
 import java.io.File
 import kotlin.math.sqrt
@@ -310,7 +311,7 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
                 .fillMaxSize()
                 .alpha(0.55f)
                 .background(MaterialTheme.colorScheme.scrim)
-                .clickable(enabled = false, onClick = {}),
+                .blockTouches(),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -382,7 +383,7 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
                 .fillMaxSize()
                 .alpha(0.55f)
                 .background(MaterialTheme.colorScheme.scrim)
-                .clickable(enabled = false, onClick = {}),
+                .blockTouches(),
             contentAlignment = Alignment.Center
         ) {
             Column(
