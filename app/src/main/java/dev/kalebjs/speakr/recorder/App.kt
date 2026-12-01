@@ -9,11 +9,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import dev.kalebjs.speakr.recorder.data.UploadQueueFile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.io.FileOutputStream
 
 @Serializable
 data class Tag(val id: Long, val name: String, val color: String? = null)
@@ -109,50 +109,16 @@ object App {
 
     val isConfigured: Boolean get() = serverUrl.isNotEmpty() && apiToken.isNotEmpty()
 
-    private val queueFile: File
-        get() = File(context.filesDir, "upload_queue.json")
-
-    @Synchronized
-    fun loadQueue(): MutableList<PendingUpload> {
-        val file = queueFile
-        if (!file.exists()) return mutableListOf()
-        return try {
-            json.decodeFromString<List<PendingUpload>>(file.readText()).toMutableList()
-        } catch (_: Exception) {
-            // A torn write must never erase the queue silently. Quarantine the
-            // bad file (kept for recovery) instead of overwriting it with [].
-            val quarantine = File(file.parentFile, file.name + ".corrupt")
-            quarantine.delete()
-            if (!file.renameTo(quarantine)) {
-                try {
-                    file.copyTo(quarantine, overwrite = true)
-                    file.delete()
-                } catch (_: Exception) {
-                    // Leave it in place; the next load will retry.
-                }
-            }
-            mutableListOf()
-        }
+    private val queueStore by lazy {
+        UploadQueueFile(File(context.filesDir, "upload_queue.json"), json)
     }
 
     @Synchronized
+    fun loadQueue(): MutableList<PendingUpload> = queueStore.load()
+
+    @Synchronized
     fun saveQueue(q: List<PendingUpload>) {
-        val target = queueFile
-        val tmp = File(target.parentFile, target.name + ".tmp")
-        FileOutputStream(tmp).use { out ->
-            out.write(json.encodeToString(q).toByteArray())
-            out.flush()
-            out.fd.sync()
-        }
-        if (!tmp.renameTo(target)) {
-            // Same-directory rename is atomic on Android. The fallback only
-            // covers filesystems that refuse to replace an existing target.
-            target.delete()
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
-                tmp.delete()
-            }
-        }
+        queueStore.save(q)
         pendingCount.postValue(q.size)
     }
 
