@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
@@ -76,11 +77,11 @@ class MainViewModel : ViewModel() {
     }
 
     fun refreshTags() {
-        if (!App.isConfigured) return
+        if (!App.settings.isConfigured) return
         tagsLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val t = SpeakrApi(App.serverUrl, App.apiToken).tags()
+                val t = SpeakrApi(App.settings.serverUrl, App.settings.apiToken).tags()
                 App.saveTagsCache(t)
             } catch (_: Exception) {
                 // keep cached tags
@@ -179,8 +180,8 @@ class MainViewModel : ViewModel() {
                     )
                 }
                 try {
-                    if (!App.isConfigured) throw SpeakrException.NotConfigured()
-                    SpeakrApi(App.serverUrl, App.apiToken).upload(File(path), tagIds)
+                    if (!App.settings.isConfigured) throw SpeakrException.NotConfigured()
+                    SpeakrApi(App.settings.serverUrl, App.settings.apiToken).upload(File(path), tagIds)
                     App.removeQueued(path)
                     File(path).delete()
                     App.successFlash.postValue(true)
@@ -249,7 +250,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         UploadWorker.kick()
         vm.refreshTags()
-        if (App.autoUpdate && System.currentTimeMillis() - lastUpdateCheck >= UPDATE_CHECK_INTERVAL_MS) {
+        if (App.settings.autoUpdate && System.currentTimeMillis() - lastUpdateCheck >= UPDATE_CHECK_INTERVAL_MS) {
             lastUpdateCheck = System.currentTimeMillis()
             SelfUpdate.check()
         }
@@ -271,7 +272,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun Root() {
-        val configured = App.isConfigured
+        val settings by App.settings.state.collectAsStateWithLifecycle()
+        val configured = settings.isConfigured
         var showSettings by remember { mutableStateOf(!configured) }
 
         if (showSettings) {

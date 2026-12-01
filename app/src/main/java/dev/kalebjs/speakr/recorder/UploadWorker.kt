@@ -33,8 +33,9 @@ object UploadWorker {
     fun kick() = kicks.kick()
 
     private suspend fun drain() {
-        if (!App.isConfigured) return
-        val api = SpeakrApi(App.serverUrl, App.apiToken)
+        if (!App.settings.isConfigured) return
+        val settings = App.settings.current
+        val api = SpeakrApi(settings.serverUrl, settings.apiToken)
         val queue = App.loadQueue()
         val now = System.currentTimeMillis()
         val metered = NetworkMonitor.isMetered(App.context)

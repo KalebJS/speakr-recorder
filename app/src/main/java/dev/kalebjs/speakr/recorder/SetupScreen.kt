@@ -9,12 +9,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 
 @Composable
 fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
-    var url by remember { mutableStateOf(App.serverUrl) }
-    var token by remember { mutableStateOf(App.apiToken) }
+    val settings by App.settings.state.collectAsStateWithLifecycle()
+    var url by remember { mutableStateOf(settings.serverUrl) }
+    var token by remember { mutableStateOf(settings.apiToken) }
 
     val testing = vm.testing.value
     val testResult = vm.testResult.value
@@ -102,8 +104,8 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
                 )
             }
             Switch(
-                checked = App.autoUpdate,
-                onCheckedChange = { App.autoUpdate = it }
+                checked = settings.autoUpdate,
+                onCheckedChange = { App.settings.setAutoUpdate(it) }
             )
         }
 
@@ -111,8 +113,8 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
 
         Button(
             onClick = {
-                App.serverUrl = url.trim()
-                App.apiToken = token.trim()
+                App.settings.setServerUrl(url)
+                App.settings.setApiToken(token)
                 vm.refreshTags()
                 onDone()
             },
@@ -122,7 +124,7 @@ fun SetupScreen(vm: MainViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
             Text("Save and start")
         }
 
-        TextButton(onClick = onCancel, enabled = App.isConfigured) {
+        TextButton(onClick = onCancel, enabled = settings.isConfigured) {
             Text("Cancel")
         }
 

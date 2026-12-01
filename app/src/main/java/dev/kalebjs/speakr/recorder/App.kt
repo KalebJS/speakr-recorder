@@ -7,9 +7,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.data.SettingsRepository
 import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.data.UploadQueueFile
 import kotlinx.serialization.encodeToString
@@ -51,16 +50,8 @@ object App {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val prefs by lazy {
-        val masterKey = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        EncryptedSharedPreferences.create(
-            context, "speakr_settings", masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }
+    lateinit var settings: SettingsRepository
+        private set
 
     private var initialized = false
 
@@ -70,6 +61,7 @@ object App {
         if (initialized) return
         initialized = true
         context = app
+        settings = SettingsRepository(app)
         loadTagsCache()
         refreshPendingCount()
         // Registered exactly once per process, not on every activity creation.
@@ -77,21 +69,6 @@ object App {
             UploadWorker.kick()
         }
     }
-
-    var serverUrl: String
-        get() = prefs.getString("server_url", "") ?: ""
-        set(v) = prefs.edit().putString("server_url", v.trimEnd('/')).apply()
-
-    var apiToken: String
-        get() = prefs.getString("api_token", "") ?: ""
-        set(v) = prefs.edit().putString("api_token", v).apply()
-
-    /** GitHub self-update auto-check (default ON). */
-    var autoUpdate: Boolean
-        get() = prefs.getBoolean("auto_update", true)
-        set(v) = prefs.edit().putBoolean("auto_update", v).apply()
-
-    val isConfigured: Boolean get() = serverUrl.isNotEmpty() && apiToken.isNotEmpty()
 
     private val queueStore by lazy {
         UploadQueueFile(File(context.filesDir, "upload_queue.json"), json)
