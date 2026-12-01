@@ -13,6 +13,7 @@
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable internal fun LiveTranscriptPage( recording: Boolean, paused: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun JumpToLatest(visible: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun LiveTranscriptPageContent( transcript: String, status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptBackButton(onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptBody(transcript: String, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptHeader(status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Preview(showBackground = true, heightDp = 640) @Composable private fun LiveTranscriptPagePreview()</ID>

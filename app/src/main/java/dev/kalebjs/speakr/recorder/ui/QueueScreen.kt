@@ -1,8 +1,10 @@
 package dev.kalebjs.speakr.recorder.ui
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,7 +33,15 @@ internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -> Un
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack) {
+                IconButton(
+                    onClick = {
+                        Log.i(BACK_DEBUG_TAG, "queue-back clicked")
+                        onBack()
+                    },
+                    modifier = Modifier
+                        .systemGestureExclusion()
+                        .logBackPointerEvents("queue-back"),
+                ) {
                     Icon(
                         imageVector = LucideIcons.arrowLeft,
                         contentDescription = stringResource(R.string.action_back),
