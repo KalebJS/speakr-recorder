@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.0](https://github.com/KalebJS/speakr-recorder/compare/v1.5.0...v1.6.0) (2026-12-01)
+
+### Features
+
+* **ui:** add full-screen live transcript page ([15b33cf](https://github.com/KalebJS/speakr-recorder/commit/15b33cfd911c9d5c6e05eef04516913dea07b1db))
+
+### Bug Fixes
+
+* **audio:** preserve live transcript across utterances ([9f6664c](https://github.com/KalebJS/speakr-recorder/commit/9f6664c4c76de33ab9027a6535852ed05d081e40))
+
 ## [1.5.0](https://github.com/KalebJS/speakr-recorder/compare/v1.4.0...v1.5.0) (2026-12-01)
 
 ### Features
