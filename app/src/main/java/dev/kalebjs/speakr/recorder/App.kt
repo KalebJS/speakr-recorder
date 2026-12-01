@@ -5,9 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.audio.RecorderController
 import dev.kalebjs.speakr.recorder.data.SendArbiter
 import dev.kalebjs.speakr.recorder.data.SettingsRepository
 import dev.kalebjs.speakr.recorder.data.Tag
@@ -16,11 +14,18 @@ import dev.kalebjs.speakr.recorder.data.UploadQueueRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/** Process-wide singleton state bus between UI, service, and queue. */
+/**
+ * Process-wide wiring: application context, repositories, and the recording
+ * controller. UI state lives in StateFlows owned by those objects; one-shot
+ * messages go through [dev.kalebjs.speakr.recorder.ui.UiEvents].
+ */
 object App {
     lateinit var context: Context
         private set
@@ -36,32 +41,11 @@ object App {
     /** Exactly one sender may own a path at a time; see [SendArbiter]. */
     val sendArbiter = SendArbiter()
 
-    val recording = MutableLiveData(false)
-    val paused = MutableLiveData(false)
-    private val _elapsed = MutableLiveData(0L)
-    val elapsed: LiveData<Long> = _elapsed
-    private val _level = MutableLiveData(0.0)
-    val level: LiveData<Double> = _level
-    private val _transcript = MutableLiveData("")
-    val transcript: LiveData<String> = _transcript
-    val recordingFilePath = MutableLiveData<String?>(null)
-    /**
-     * Authoritative send target for the current session. [recordingFilePath]
-     * is only the UI mirror: it is posted from background threads, and every
-     * upload/queue path clears it once its own file is consumed — guarded so a
-     * stale send can never wipe the path of a recording that started since.
-     */
-    private val sessionPath = SessionPath()
+    /** Recording state shared by the service, transcriber, and UI. */
+    val recorder = RecorderController()
 
-    val lastMessage = MutableLiveData<String?>(null)
-    val successFlash = MutableLiveData(false)
-    /** Failsafe alert: shown once when an upload permanently fails. */
-    val uploadFailure = MutableLiveData<String?>(null)
-    val tags = MutableLiveData<List<Tag>>(emptyList())
-    /** Non-null while the "mobile data" send prompt is on screen. */
-    val sendPrompt = MutableLiveData<String?>(null)
-    /** One-shot: the microphone permission is permanently denied. */
-    val micPermissionBlocked = MutableLiveData(false)
+    private val _tags = MutableStateFlow<List<Tag>>(emptyList())
+    val tags: StateFlow<List<Tag>> = _tags.asStateFlow()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -98,28 +82,15 @@ object App {
                 emptyList()
             }
         } else emptyList()
-        if (tags.value == null || tags.value!!.isEmpty()) tags.postValue(cached)
+        if (_tags.value.isEmpty()) _tags.value = cached
         return cached
     }
 
     @Synchronized
     fun saveTagsCache(tags: List<Tag>) {
         tagsCacheFile.writeText(json.encodeToString(tags))
-        this.tags.postValue(tags)
+        _tags.value = tags
     }
-
-    fun toast(msg: String) = lastMessage.postValue(msg)
-
-    fun onTick(seconds: Long) = _elapsed.postValue(seconds)
-
-    fun resetClock() {
-        _elapsed.postValue(0)
-    }
-
-    fun onLevel(rms: Double) = _level.postValue(rms)
-
-    /** Rolling live-transcription text (finals + current partial) from the service. */
-    fun onTranscription(text: String) = _transcript.postValue(text)
 
     /**
      * Failsafe: copy a recording into the public Downloads folder (MediaStore,
@@ -167,31 +138,5 @@ object App {
         } catch (_: Exception) {
             null
         }
-    }
-
-    /** The recording awaiting tags/send right now, if any (source of truth). */
-    fun currentSessionPath(): String? = sessionPath.value
-
-    /** Point the session at [path], or null once it has been consumed. */
-    fun setSessionPath(path: String?) {
-        sessionPath.set(path)
-        recordingFilePath.postValue(path)
-    }
-
-    /**
-     * Clear the send target — but only if it still points at [path]. Pass null
-     * to force-clear when the owning session is aborting or finalizing.
-     *
-     * Without the guard, a slow/failed send of an old recording clears the
-     * path of whatever recording is live by then, which greys out
-     * "Finish & send to Speakr" for a session whose audio is still safe.
-     */
-    fun clearSessionPath(path: String? = null) {
-        if (sessionPath.clear(path)) recordingFilePath.postValue(null)
-    }
-
-    fun onRecordingStarted(path: String) {
-        setSessionPath(path)
-        recording.postValue(true)
     }
 }

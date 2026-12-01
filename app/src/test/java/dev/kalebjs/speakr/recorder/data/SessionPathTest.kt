@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

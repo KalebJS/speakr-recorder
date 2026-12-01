@@ -20,7 +20,8 @@ import java.io.OutputStream
  *
  * Sinks the shared AudioRecord PCM stream into a ParcelFileDescriptor pipe whose
  * read end is handed to a SpeechRecognizer via RecognizerIntent.EXTRA_AUDIO_SOURCE
- * (48 kHz mono PCM16), and posts rolling partial+final text to [App.transcript].
+ * (48 kHz mono PCM16), and posts rolling partial+final text through the
+ * [onTranscript] callback (the recorder's transcript state).
  *
  * Recognizer choice: createOnDeviceSpeechRecognizer when available (API 31+),
  * otherwise createSpeechRecognizer + EXTRA_PREFER_OFFLINE, otherwise none.
@@ -36,7 +37,11 @@ import java.io.OutputStream
  * ERROR_RECOGNIZER_BUSY additionally destroys + recreates the recognizer.
  * All recognizer calls happen on the main looper (callbacks arrive there too).
  */
-class LiveTranscriber(private val context: Context, private val sampleRate: Int) {
+class LiveTranscriber(
+    private val context: Context,
+    private val sampleRate: Int,
+    private val onTranscript: (String) -> Unit,
+) {
 
     private val main = Handler(Looper.getMainLooper())
 
@@ -193,12 +198,12 @@ class LiveTranscriber(private val context: Context, private val sampleRate: Int)
             }
         }
 
-    /** accumulated + current partial, posted to the state bus. */
+    /** accumulated + current partial, published to the transcript state. */
     private fun postTranscript(partial: String) {
         val sb = StringBuilder(accumulated)
         if (sb.isNotEmpty() && partial.isNotEmpty()) sb.append(' ')
         sb.append(partial)
-        App.onTranscription(sb.toString())
+        onTranscript(sb.toString())
     }
 
     /** Closes the previous write end (EOF for the old session) and opens a new pipe. */

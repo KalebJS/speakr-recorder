@@ -41,68 +41,71 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.update.SelfUpdate
+import dev.kalebjs.speakr.recorder.update.UpdateInfo
+import dev.kalebjs.speakr.recorder.update.UpdatePhase
+import dev.kalebjs.speakr.recorder.ui.UiEvents
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.data.Tag
-import androidx.compose.runtime.livedata.observeAsState
 import dev.kalebjs.speakr.recorder.ui.blockTouches
 import dev.kalebjs.speakr.recorder.ui.formatElapsed
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 import java.io.File
 import kotlin.math.sqrt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording: () -> Unit) {
-    val recording by App.recording.observeAsState(false)
-    val paused by App.paused.observeAsState(false)
-    val elapsed by App.elapsed.observeAsState(0L)
-    val level by App.level.observeAsState(0.0)
-    val transcript by App.transcript.observeAsState("")
-    val pendingPath by App.recordingFilePath.observeAsState()
+    val recState by App.recorder.state.collectAsStateWithLifecycle()
+    val recording = recState.recording
+    val paused = recState.paused
+    val elapsed = recState.elapsedSeconds
+    val transcript = recState.transcript
+    val pendingPath = recState.pendingPath
     val queue by App.queue.entries.collectAsStateWithLifecycle()
     val pendingCount = queue.size
-    val message by App.lastMessage.observeAsState()
-    val successFlash by App.successFlash.observeAsState(false)
-    val uploadFailure by App.uploadFailure.observeAsState()
-    val sendPrompt by App.sendPrompt.observeAsState()
     val uploading = vm.uploadingPath.value != null
     val onMetered = vm.onMetered.value
-    val tags by App.tags.observeAsState(emptyList())
+    val tags by App.tags.collectAsStateWithLifecycle()
     // Self-update state: banner info, download/install phase + progress,
-    // unknown-source explainer, one-shot success toast.
-    val updateInfo by SelfUpdate.update.observeAsState()
-    val updatePhase by SelfUpdate.phase.observeAsState(UpdatePhase.DONE)
-    val updateProgress by SelfUpdate.progress.observeAsState(0)
-    val needsUnknownSource by SelfUpdate.needsUnknownSource.observeAsState(false)
-    val installSuccess by SelfUpdate.installSuccess.observeAsState(false)
+    // unknown-source explainer.
+    val updateState by SelfUpdate.state.collectAsStateWithLifecycle()
+    val updateInfo = updateState.info
+    val updatePhase = updateState.phase
+    val updateProgress = updateState.progress
+    val needsUnknownSource = updateState.needsUnknownSource
 
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(message) {
-        message?.let {
-            snackbar.showSnackbar(it)
-            App.lastMessage.postValue(null)
-        }
-    }
+    val scope = rememberCoroutineScope()
 
-    // Mic permanently denied: explain and offer a shortcut to app settings.
-    val micBlocked by App.micPermissionBlocked.observeAsState(false)
-    LaunchedEffect(micBlocked) {
-        if (!micBlocked) return@LaunchedEffect
-        App.micPermissionBlocked.postValue(false)
-        val result = snackbar.showSnackbar(
-            message = "Microphone permission is blocked — enable it in Settings to record",
-            actionLabel = "Open settings",
-            withDismissAction = true,
-            duration = SnackbarDuration.Long
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            runCatching {
-                val ctx = App.context
-                ctx.startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:${ctx.packageName}")
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+    var successFlash by remember { mutableStateOf(false) }
+    var uploadFailure by remember { mutableStateOf<String?>(null) }
+    var sendPromptPath by remember { mutableStateOf<String?>(null) }
+
+    // One collector for every one-shot event. State (recording, queue, tags,
+    // update progress) is collected from its StateFlow above.
+    LaunchedEffect(Unit) {
+        UiEvents.events.collect { event ->
+            when (event) {
+                is UiEvent.Toast -> scope.launch { snackbar.showSnackbar(event.message) }
+                is UiEvent.Sent -> successFlash = true
+                is UiEvent.UploadFailed -> uploadFailure = event.message
+                is UiEvent.SendPrompt -> sendPromptPath = event.path
+                is UiEvent.UpdateInstalled ->
+                    scope.launch { snackbar.showSnackbar("Update installed") }
+                is UiEvent.MicPermissionBlocked -> scope.launch {
+                    val result = snackbar.showSnackbar(
+                        message = "Microphone permission is blocked — enable it in Settings to record",
+                        actionLabel = "Open settings",
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed) openAppSettings()
+                }
             }
         }
     }
@@ -129,15 +132,6 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
         if (pendingPath == null && queue.any { it.wifiOnly }) drawerOpen = false
     }
 
-    // Self-heal: the UI mirror is posted from background threads, so a late
-    // queue/upload write can leave it disagreeing with the session's real send
-    // target. Re-publish the authoritative path rather than showing a dead
-    // "Finish & send" for a recording that is still safe on disk.
-    LaunchedEffect(recording, paused, pendingPath) {
-        val authoritative = App.currentSessionPath()
-        if (authoritative != pendingPath) App.setSessionPath(authoritative)
-    }
-
     // Nothing left to send (sent, discarded, or a stale sheet): dismiss it
     // instead of leaving a disabled Send button on screen.
     LaunchedEffect(recording, pendingPath, uploading) {
@@ -152,32 +146,31 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     // Auto-dismiss the success flash.
     LaunchedEffect(successFlash) {
         if (successFlash) {
-            kotlinx.coroutines.delay(1600)
-            App.successFlash.postValue(false)
+            delay(1600)
+            successFlash = false
         }
     }
 
-    // Live level history for the waveform. Uses true PCM RMS (AudioRecord
-    // pipeline) posted by the capture thread — appended on EVERY sample.
+    // Live level history for the waveform. Uses true PCM RMS fed by the capture
+    // thread; only level changes append a bar, not every state update.
     val levels = remember { mutableStateListOf<Float>() }
-    DisposableEffect(recording, paused) {
-        val observer = androidx.lifecycle.Observer<Double> { lvl ->
-            if (recording && !paused) {
+    LaunchedEffect(recording, paused) {
+        if (!recording || paused) return@LaunchedEffect
+        App.recorder.state
+            .map { it.level }
+            .distinctUntilChanged()
+            .collect { lvl ->
                 // Perceptual boost: sqrt makes quiet speech visible.
                 val norm = sqrt(lvl.coerceIn(0.0, 1.0)).coerceAtLeast(0.06)
                 levels.add(norm.toFloat())
                 while (levels.size > 48) levels.removeAt(0)
             }
-        }
-        App.level.observeForever(observer)
-        onDispose { App.level.removeObserver(observer) }
     }
     // Clear bars + clock when the recording is fully consumed (sent/discarded).
-    LaunchedEffect(recording, pendingPath, successFlash) {
+    LaunchedEffect(recording, pendingPath) {
         if (!recording && pendingPath == null) {
             levels.clear()
-            App.onTick(0)
-            App.onLevel(0.0)
+            App.recorder.resetClockAndLevel()
         }
     }
 
@@ -366,18 +359,27 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     }
 
     // Metered-network prompt: upload now on mobile data, or hold for Wi-Fi.
-    sendPrompt?.let { path ->
+    if (sendPromptPath != null) {
         AlertDialog(
-            onDismissRequest = { vm.cancelPrompt() },
+            onDismissRequest = {
+                sendPromptPath = null
+                vm.cancelPrompt()
+            },
             title = { Text("On mobile data") },
             text = { Text("Uploading now will use your phone's data connection. Wait for Wi-Fi instead? The recording stays queued and sends automatically.") },
             confirmButton = {
-                TextButton(onClick = { vm.confirmSendNow() }) {
+                TextButton(onClick = {
+                    sendPromptPath = null
+                    vm.confirmSendNow()
+                }) {
                     Text("Upload now")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { vm.waitForWifi() }) {
+                TextButton(onClick = {
+                    sendPromptPath = null
+                    vm.waitForWifi()
+                }) {
                     Text("Wait for Wi-Fi")
                 }
             }
@@ -387,17 +389,17 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
     // Failsafe alert when an upload fails permanently (or first failure).
     uploadFailure?.let { msg ->
         AlertDialog(
-            onDismissRequest = { App.uploadFailure.postValue(null) },
+            onDismissRequest = { uploadFailure = null },
             title = { Text("Upload failed") },
             text = { Text(msg) },
             confirmButton = {
-                TextButton(onClick = { App.uploadFailure.postValue(null) }) {
+                TextButton(onClick = { uploadFailure = null }) {
                     Text("OK")
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    App.uploadFailure.postValue(null)
+                    uploadFailure = null
                     UploadWorker.kick()
                 }) {
                     Text("Retry now")
@@ -477,13 +479,6 @@ fun RecordScreen(vm: MainViewModel, onOpenSettings: () -> Unit, onStartRecording
         )
     }
 
-    // One-shot install-success confirmation.
-    LaunchedEffect(installSuccess) {
-        if (installSuccess) {
-            App.toast("Update installed")
-            SelfUpdate.clearInstallSuccess()
-        }
-    }
 }
 
 @Composable
@@ -646,7 +641,7 @@ private fun MainLayout(
             UpdateBannerCard(
                 update = updateInfo,
                 onUpdate = {
-                    App.toast("Downloading update…")
+                    UiEvents.emit(UiEvent.Toast("Downloading update…"))
                     SelfUpdate.downloadAndInstall()
                 },
                 onDismiss = { SelfUpdate.dismiss() }
@@ -1006,5 +1001,18 @@ private fun parseTagColor(hex: String?): Color? {
         Color(android.graphics.Color.parseColor(hex))
     } catch (_: Exception) {
         null
+    }
+}
+
+/** Open this app's system settings page (permission recovery). */
+private fun openAppSettings() {
+    runCatching {
+        val ctx = App.context
+        ctx.startActivity(
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${ctx.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 }

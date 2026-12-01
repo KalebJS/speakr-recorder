@@ -4,6 +4,8 @@ import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
 import dev.kalebjs.speakr.recorder.net.isUnrecoverable
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.ui.UiEvents
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
 import dev.kalebjs.speakr.recorder.upload.KickGate
 import dev.kalebjs.speakr.recorder.upload.QueuePolicy
@@ -56,7 +58,7 @@ object UploadWorker {
                 api.upload(file, item.tagIds)
                 App.queue.remove(item.path)
                 file.delete()
-                App.toast("Sent to Speakr")
+                UiEvents.emit(UiEvent.Toast("Sent to Speakr"))
             } catch (e: SpeakrException) {
                 val updated = QueueTransition.afterFailure(item, now)
                 // Always persist the attempt. Persisting only the retry case was
@@ -65,19 +67,23 @@ object UploadWorker {
                 App.queue.update(updated)
                 if (updated.abandoned) {
                     val savedName = App.saveRecordingToDownloads(item.path)
-                    App.uploadFailure.postValue(
-                        if (savedName != null) {
-                            "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — a copy is saved in Downloads as \"$savedName\"."
-                        } else {
-                            "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — kept on device"
-                        }
+                    UiEvents.emit(
+                        UiEvent.UploadFailed(
+                            if (savedName != null) {
+                                "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — a copy is saved in Downloads as \"$savedName\"."
+                            } else {
+                                "Upload failed after ${BackoffPolicy.MAX_ATTEMPTS} attempts — kept on device"
+                            }
+                        )
                     )
                 }
                 // 401 needs a new token; 5xx/transport failures mean the server
                 // is unreachable right now. Stop the drain and retry on the
                 // next kick instead of hammering every entry in the queue.
                 if (e is SpeakrException.Unauthorized) {
-                    App.uploadFailure.postValue("Upload rejected — check your API token in Settings")
+                    UiEvents.emit(
+                        UiEvent.UploadFailed("Upload rejected — check your API token in Settings")
+                    )
                 }
                 if (e.isUnrecoverable) break
             } catch (e: Exception) {

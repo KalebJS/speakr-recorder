@@ -1,4 +1,4 @@
-package dev.kalebjs.speakr.recorder
+package dev.kalebjs.speakr.recorder.data
 
 /**
  * Guarded holder for "the recording that is currently awaiting send".

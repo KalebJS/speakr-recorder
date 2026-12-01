@@ -18,6 +18,9 @@ import androidx.lifecycle.viewModelScope
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.net.SpeakrApi
 import dev.kalebjs.speakr.recorder.net.SpeakrException
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.update.SelfUpdate
+import dev.kalebjs.speakr.recorder.ui.UiEvents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -99,7 +102,7 @@ class MainViewModel : ViewModel() {
         // Metered-network gate: on mobile data, ask before spending it.
         if (!forceNow && NetworkMonitor.isMetered(App.context)) {
             pendingSend = PendingSend(path, tagIds)
-            App.sendPrompt.postValue(path)
+            UiEvents.emit(UiEvent.SendPrompt(path))
             return
         }
         doSubmit(path, tagIds)
@@ -112,14 +115,12 @@ class MainViewModel : ViewModel() {
     /** Prompt dismissed without choosing: the recording stays reviewable. */
     fun cancelPrompt() {
         pendingSend = null
-        App.sendPrompt.postValue(null)
     }
 
     /** User chose "Upload now" on mobile data. */
     fun confirmSendNow() {
         val p = pendingSend ?: return
         pendingSend = null
-        App.sendPrompt.postValue(null)
         doSubmit(p.path, p.tagIds)
     }
 
@@ -127,7 +128,6 @@ class MainViewModel : ViewModel() {
     fun waitForWifi() {
         val p = pendingSend ?: return
         pendingSend = null
-        App.sendPrompt.postValue(null)
         viewModelScope.launch(Dispatchers.IO) {
             val entry = App.queue.snapshot().firstOrNull { it.path == p.path }
             if (entry != null) {
@@ -145,9 +145,9 @@ class MainViewModel : ViewModel() {
                     PendingUpload(path = p.path, tagIds = p.tagIds, wifiOnly = true)
                 )
             }
-            App.toast("Waiting for Wi-Fi")
+            UiEvents.emit(UiEvent.Toast("Waiting for Wi-Fi"))
             // Only this file's review target is consumed, not a newer session's.
-            App.clearSessionPath(p.path)
+            App.recorder.clearSessionPath(p.path)
         }
     }
 
@@ -155,7 +155,7 @@ class MainViewModel : ViewModel() {
         if (uploadingPath.value != null) return
         // One sender at a time: the worker may already own this file.
         if (!App.sendArbiter.claim(path)) {
-            App.toast("Already sending…")
+            UiEvents.emit(UiEvent.Toast("Already sending…"))
             return
         }
         uploadingPath.value = path
@@ -184,7 +184,7 @@ class MainViewModel : ViewModel() {
                     SpeakrApi(App.settings.serverUrl, App.settings.apiToken).upload(File(path), tagIds)
                     App.queue.remove(path)
                     File(path).delete()
-                    App.successFlash.postValue(true)
+                    UiEvents.emit(UiEvent.Sent)
                 } catch (e: Exception) {
                     // Failsafe: copy the recording to public Downloads and
                     // alert the user; the retry queue keeps trying anyway.
@@ -194,9 +194,7 @@ class MainViewModel : ViewModel() {
                     } else {
                         "Upload failed — will retry automatically"
                     }
-                    withContext(Dispatchers.Main) {
-                        App.uploadFailure.postValue(retryMsg)
-                    }
+                    UiEvents.emit(UiEvent.UploadFailed(retryMsg))
                     UploadWorker.kick()
                 }
             } finally {
@@ -204,7 +202,7 @@ class MainViewModel : ViewModel() {
                 uploadingPath.value = null
                 // Guarded: a send that finishes late must not clear the path of
                 // a recording started (or paused) while it was in flight.
-                App.clearSessionPath(path)
+                App.recorder.clearSessionPath(path)
             }
         }
     }
@@ -213,7 +211,7 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             File(path).delete()
             App.queue.remove(path)
-            App.clearSessionPath(path)
+            App.recorder.clearSessionPath(path)
         }
     }
 }
@@ -230,9 +228,9 @@ class MainActivity : ComponentActivity() {
                 startRecordingService()
             } else if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
                 // Permanently denied: the snackbar offers a route to Settings.
-                App.micPermissionBlocked.postValue(true)
+                UiEvents.emit(UiEvent.MicPermissionBlocked)
             } else {
-                App.toast("Microphone permission is required to record")
+                UiEvents.emit(UiEvent.Toast("Microphone permission is required to record"))
             }
         }
 

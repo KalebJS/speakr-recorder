@@ -17,14 +17,14 @@ import android.media.MediaRecorder
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.audio.reserveRecordingFile
 import dev.kalebjs.speakr.recorder.data.PendingUpload
+import dev.kalebjs.speakr.recorder.ui.UiEvent
+import dev.kalebjs.speakr.recorder.ui.UiEvents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.Timer
-import java.util.TimerTask
 import kotlin.math.sqrt
 
 /**
@@ -45,7 +45,6 @@ class RecorderService : Service() {
     private var trackIndex = -1
     private var outputFile: File? = null
     private var captureThread: Thread? = null
-    private var tickTimer: Timer? = null
     private var transcriber: LiveTranscriber? = null
     private var elapsedSeconds = 0L
     private var totalSamples = 0L
@@ -121,7 +120,7 @@ class RecorderService : Service() {
         } catch (_: Exception) {
             // Reservation can fail when external storage is unavailable; that
             // must not crash the service.
-            App.toast("Could not start recorder (storage unavailable)")
+            UiEvents.emit(UiEvent.Toast("Could not start recorder (storage unavailable)"))
             stopSelf()
             return
         }
@@ -156,7 +155,7 @@ class RecorderService : Service() {
 
             // Transcription is best-effort: it starts AFTER the capture path is
             // up, and any failure here must not take the recording down.
-            transcriber = LiveTranscriber(this, sampleRate)
+            transcriber = LiveTranscriber(this, sampleRate) { App.recorder.onTranscription(it) }
             transcriber?.start()
 
             audioRecord?.startRecording()
@@ -164,18 +163,14 @@ class RecorderService : Service() {
                 throw IllegalStateException("AudioRecord.startRecording failed")
             }
             state = State.RECORDING
-            App.paused.postValue(false)
             elapsedSeconds = 0L
-            App.resetClock()
-            App.onRecordingStarted(file.absolutePath)
-            App.onTranscription("")
-            startTickTimer()
+            App.recorder.onStarted(file.absolutePath)
             captureThread = Thread { captureLoop() }.apply { start() }
         } catch (e: Exception) {
             try { transcriber?.stop() } catch (_: Exception) {}
             transcriber = null
             cleanupMedia(keepFile = false)
-            App.toast("Could not start recorder (mic busy?)")
+            UiEvents.emit(UiEvent.Toast("Could not start recorder (mic busy?)"))
             state = State.IDLE
             stopSelf()
         }
@@ -186,7 +181,7 @@ class RecorderService : Service() {
         try { audioRecord?.stop() } catch (_: Exception) {}
         transcriber?.pause()
         state = State.PAUSED
-        App.paused.postValue(true)
+        App.recorder.onPaused(true)
         notifyForeground("Paused — tap ▲ to review")
     }
 
@@ -195,7 +190,7 @@ class RecorderService : Service() {
         try { audioRecord?.startRecording() } catch (_: Exception) {}
         transcriber?.resume()
         state = State.RECORDING
-        App.paused.postValue(false)
+        App.recorder.onPaused(false)
         notifyForeground("Recording…")
     }
 
@@ -229,6 +224,14 @@ class RecorderService : Service() {
                                 val pts = totalSamples * 1_000_000L / sampleRate
                                 enc.queueInputBuffer(inIdx, 0, read * 2, pts, 0)
                                 totalSamples += read
+                                // Elapsed is the true recorded duration, not a
+                                // wall clock: pause/resume and scheduling jitter
+                                // cannot make the timer drift.
+                                val seconds = totalSamples / sampleRate
+                                if (seconds != elapsedSeconds) {
+                                    elapsedSeconds = seconds
+                                    App.recorder.onTick(seconds)
+                                }
                                 // True PCM RMS level (0..1) for the waveform.
                                 var sum = 0.0
                                 for (i in 0 until read) {
@@ -236,7 +239,7 @@ class RecorderService : Service() {
                                     sum += v * v
                                 }
                                 val rms = sqrt(sum / read) / 32768.0
-                                App.onLevel(rms.coerceIn(0.0, 1.0))
+                                App.recorder.onLevel(rms.coerceIn(0.0, 1.0))
                             } else if (read < 0) {
                                 Thread.sleep(5)
                             }
@@ -301,11 +304,10 @@ class RecorderService : Service() {
             val aborted = state == State.RELEASING && abortFlag
             cleanupMedia(keepFile = !aborted)
             state = State.IDLE
-            App.recording.postValue(false)
-            App.paused.postValue(false)
+            App.recorder.onFinished()
             if (aborted) {
                 // Force-clear: this session is being dropped, nothing to send.
-                App.clearSessionPath()
+                App.recorder.clearSessionPath()
             } else {
                 outputFile?.let { f ->
                     if (f.length() > 0) {
@@ -324,12 +326,12 @@ class RecorderService : Service() {
                                     )
                                 )
                             }
-                            App.toast("Saved — open ▲ to review and send")
+                            UiEvents.emit(UiEvent.Toast("Saved — open ▲ to review and send"))
                         }
                         // sendArmed: the drawer's submit() is already the sender.
                     } else {
                         f.delete()
-                        App.toast("Recording failed — nothing saved")
+                        UiEvents.emit(UiEvent.Toast("Recording failed — nothing saved"))
                     }
                 }
                 if (!App.sendArbiter.sendArmed) {
@@ -337,7 +339,6 @@ class RecorderService : Service() {
                 }
                 App.sendArbiter.sendArmed = false
             }
-            stopTickTimer()
             stopSelf()
         }
     }
@@ -368,25 +369,6 @@ class RecorderService : Service() {
         if (!keepFile) {
             outputFile?.delete()
         }
-    }
-
-    private fun startTickTimer() {
-        tickTimer?.cancel()
-        tickTimer = Timer().apply {
-            scheduleAtFixedRate(object : TimerTask() {
-                override fun run() {
-                    if (state == State.RECORDING) {
-                        elapsedSeconds++
-                        App.onTick(elapsedSeconds)
-                    }
-                }
-            }, 1000, 1000)
-        }
-    }
-
-    private fun stopTickTimer() {
-        tickTimer?.cancel()
-        tickTimer = null
     }
 
     override fun onDestroy() {
