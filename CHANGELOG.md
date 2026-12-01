@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.5.0](https://github.com/KalebJS/speakr-recorder/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+### Features
+
+* **ui:** add light/dark/system theme setting ([20a70a1](https://github.com/KalebJS/speakr-recorder/commit/20a70a19793153baf2faa1a2e6cec9b8ceacddbe))
+
 ## [1.4.0](https://github.com/KalebJS/speakr-recorder/compare/v1.3.1...v1.4.0) (2026-12-01)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "speakr-recorder",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Commitizen, commitlint, and release tooling for the Speakr Recorder Android app",
   "scripts": {
