@@ -1,0 +1,148 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
+    <ID>CyclomaticComplexMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:UploadWorker.kt$UploadWorker$private suspend fun drain()</ID>
+    <ID>EmptyFunctionBlock:LiveTranscriber.kt$LiveTranscriber.&lt;no name provided&gt;${}</ID>
+    <ID>FunctionNaming:LiveCaption.kt$@Composable internal fun LiveCaption(visible: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveCaption.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun LiveCaptionContent(transcript: String, visible: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
+    <ID>FunctionNaming:LiveWaveform.kt$@Composable internal fun LiveWaveform(active: Boolean, pendingPath: String?, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveWaveform.kt$@Composable private fun Waveform(levels: List&lt;Float&gt;, active: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
+    <ID>FunctionNaming:MainActivity.kt$MainActivity$@Composable fun Root()</ID>
+    <ID>FunctionNaming:QueueScreen.kt$@Composable internal fun QueueScreen(vm: MainViewModel, onMetered: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:QueueScreen.kt$@Composable private fun QueueItemCard(item: PendingUpload, onMetered: Boolean, onSendNow: () -&gt; Unit, onDelete: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
+    <ID>FunctionNaming:RecordButton.kt$@Composable internal fun RecordButton(recording: Boolean, paused: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun DrawerHandle(onClick: () -&gt; Unit, label: String)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun ElapsedText(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun RecordStatus( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun TimerRow(recording: Boolean, paused: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@Composable private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SubmissionDrawer.kt$@Composable internal fun SubmissionDrawer( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SubmissionDrawer.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipRow(tags: List&lt;Tag&gt;, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit)</ID>
+    <ID>FunctionNaming:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(content: @Composable () -&gt; Unit)</ID>
+    <ID>InstanceOfCheckForException:UploadWorker.kt$UploadWorker$e is SpeakrException.Unauthorized</ID>
+    <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>LongMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
+    <ID>LongMethod:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LoopWithTooManyJumpStatements:RecorderService.kt$RecorderService$while</ID>
+    <ID>LoopWithTooManyJumpStatements:UploadWorker.kt$UploadWorker$for</ID>
+    <ID>MagicNumber:BackoffPolicy.kt$BackoffPolicy$4</ID>
+    <ID>MagicNumber:Format.kt$1024.0</ID>
+    <ID>MagicNumber:Format.kt$3600</ID>
+    <ID>MagicNumber:Format.kt$60</ID>
+    <ID>MagicNumber:HttpClient.kt$HttpClient$120</ID>
+    <ID>MagicNumber:HttpClient.kt$HttpClient$15</ID>
+    <ID>MagicNumber:HttpClient.kt$HttpClient$30</ID>
+    <ID>MagicNumber:Installer.kt$Installer$100</ID>
+    <ID>MagicNumber:Installer.kt$Installer$1024</ID>
+    <ID>MagicNumber:Installer.kt$Installer$31</ID>
+    <ID>MagicNumber:Installer.kt$Installer$33</ID>
+    <ID>MagicNumber:Installer.kt$Installer$60</ID>
+    <ID>MagicNumber:Installer.kt$Installer$64</ID>
+    <ID>MagicNumber:LiveCaption.kt$0.16f</ID>
+    <ID>MagicNumber:LiveCaption.kt$0.3f</ID>
+    <ID>MagicNumber:LiveCaption.kt$0.55f</ID>
+    <ID>MagicNumber:LiveTranscriber.kt$LiveTranscriber$0xFF</ID>
+    <ID>MagicNumber:LiveTranscriber.kt$LiveTranscriber$31</ID>
+    <ID>MagicNumber:LiveTranscriber.kt$LiveTranscriber$8</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.06</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.12f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.3f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.44f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.55f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.5f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.68f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.82f</ID>
+    <ID>MagicNumber:LiveWaveform.kt$0.97f</ID>
+    <ID>MagicNumber:MainActivity.kt$33</ID>
+    <ID>MagicNumber:RecordButton.kt$250</ID>
+    <ID>MagicNumber:RecordScreen.kt$0.55f</ID>
+    <ID>MagicNumber:RecordScreen.kt$0.92f</ID>
+    <ID>MagicNumber:RecordScreen.kt$1600</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$10_000</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$128_000</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$16_384</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$1_000_000L</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$2048</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$32768.0</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$4</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$40</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$48_000</ID>
+    <ID>MagicNumber:RecorderService.kt$RecorderService$5</ID>
+    <ID>MagicNumber:RecordingFiles.kt$1000</ID>
+    <ID>MagicNumber:SpeakrApi.kt$SpeakrApi$200</ID>
+    <ID>MagicNumber:SpeakrApi.kt$SpeakrApi$401</ID>
+    <ID>MagicNumber:SpeakrException.kt$500</ID>
+    <ID>MagicNumber:SubmissionDrawer.kt$7</ID>
+    <ID>MaxLineLength:UploadQueueFileTest.kt$UploadQueueFileTest$"""[{"path":"/r/a.m4a","tagIds":[7],"createdAt":123,"attempts":2,"lastAttemptAt":5,"wifiOnly":true,"holdForReview":false}]"""</ID>
+    <ID>NestedBlockDepth:Installer.kt$Installer$private fun download(url: String, onProgress: (Int) -&gt; Unit): File?</ID>
+    <ID>NestedBlockDepth:Installer.kt$Installer$private fun install(apk: File)</ID>
+    <ID>NestedBlockDepth:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
+    <ID>ReturnCount:App.kt$App$fun saveRecordingToDownloads(path: String): String?</ID>
+    <ID>ReturnCount:LiveTranscriber.kt$LiveTranscriber.&lt;no name provided&gt;$override fun onPartialResults(partialResults: Bundle?)</ID>
+    <ID>ReturnCount:QueuePolicy.kt$QueuePolicy$fun canAttempt(item: PendingUpload, now: Long, metered: Boolean): Boolean</ID>
+    <ID>ReturnCount:VersionCompare.kt$fun isNewer(remoteTag: String, localVersion: String): Boolean</ID>
+    <ID>ReturnCount:VersionCompare.kt$private fun parseVersion(version: String): List&lt;Int&gt;?</ID>
+    <ID>SwallowedException:MainActivity.kt$MainViewModel$e: Exception</ID>
+    <ID>SwallowedException:RecorderService.kt$RecorderService$e: Exception</ID>
+    <ID>SwallowedException:SpeakrApi.kt$SpeakrApi$e: Exception</ID>
+    <ID>SwallowedException:UploadWorker.kt$UploadWorker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Installer.kt$Installer$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Installer.kt$Installer.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MainActivity.kt$MainViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RecorderService.kt$RecorderService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SpeakrApi.kt$SpeakrApi$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:UpdateChecker.kt$UpdateChecker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:UploadWorker.kt$UploadWorker$e: Exception</ID>
+    <ID>TooManyFunctions:LiveTranscriber.kt$LiveTranscriber</ID>
+    <ID>UnusedPrivateMember:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
+    <ID>UnusedPrivateMember:LiveWaveform.kt$@Preview(showBackground = true) @Composable private fun LiveWaveformPreview()</ID>
+    <ID>UnusedPrivateMember:QueueScreen.kt$@Preview(showBackground = true) @Composable private fun QueueItemCardPreview()</ID>
+    <ID>UnusedPrivateMember:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
+    <ID>UnusedPrivateMember:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
+    <ID>UnusedPrivateProperty:RecorderService.kt$RecorderService$val releasing = state == State.RELEASING</ID>
+    <ID>UseCheckOrError:KickGateTest.kt$KickGateTest$throw IllegalStateException("boom")</ID>
+    <ID>UseCheckOrError:RecorderService.kt$RecorderService$throw IllegalStateException("AudioRecord init failed")</ID>
+    <ID>UseCheckOrError:RecorderService.kt$RecorderService$throw IllegalStateException("AudioRecord.startRecording failed")</ID>
+    <ID>WildcardImport:LiveCaption.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:LiveCaption.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:LiveCaption.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:LiveWaveform.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:LiveWaveform.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:LiveWaveform.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:QueueScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:QueueScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:QueueScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:RecordButton.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:RecordButton.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:RecordButton.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:RecordScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:RecordScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:RecordScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:SetupScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SetupScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SetupScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.runtime.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
