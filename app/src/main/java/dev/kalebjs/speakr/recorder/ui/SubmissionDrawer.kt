@@ -1,9 +1,9 @@
 package dev.kalebjs.speakr.recorder.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,12 +143,18 @@ private fun TagChipRow(
             val bg = if (isSel) parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.surfaceVariant
             val fg = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+            val description = stringResource(R.string.cd_tag_chip, tag.name)
             Box(
                 modifier = Modifier
                     .padding(end = 8.dp, bottom = 8.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(bg)
-                    .clickable { onToggle(tag) }
+                    .toggleable(
+                        value = isSel,
+                        role = Role.Checkbox,
+                        onValueChange = { onToggle(tag) }
+                    )
+                    .semantics { contentDescription = description }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Text(tag.name, color = fg, fontSize = 14.sp)

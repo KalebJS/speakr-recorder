@@ -13,6 +13,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
@@ -21,9 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
@@ -294,7 +301,12 @@ fun RecordScreen(
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 36.dp, vertical = 24.dp)
             ) {
-                Text("✓", fontSize = 44.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(R.string.record_success),
@@ -505,7 +517,10 @@ private fun MainLayout(
                 Spacer(Modifier.width(8.dp))
             }
             IconButton(onClick = onOpenSettings) {
-                Text("⚙", fontSize = 22.sp)
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.cd_open_settings)
+                )
             }
         }
 
@@ -577,11 +592,17 @@ private fun DrawerHandle(onClick: () -> Unit, label: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("▲", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(
+                Icons.Filled.KeyboardArrowUp,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium,
@@ -624,8 +645,11 @@ private fun UpdateBannerCard(
             TextButton(onClick = onUpdate) {
                 Text(stringResource(R.string.action_update))
             }
-            TextButton(onClick = onDismiss) {
-                Text("✕")
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.cd_dismiss_update)
+                )
             }
         }
     }
