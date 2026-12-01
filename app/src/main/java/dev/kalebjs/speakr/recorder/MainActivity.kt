@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -28,11 +29,13 @@ class MainViewModel : ViewModel() {
     var testError = mutableStateOf<String?>(null)
     var tagsLoading = mutableStateOf(false)
     var uploadingPath = mutableStateOf<String?>(null)
-    /** Live "on mobile data" flag, observed by the send prompt. */
+    /** Live "on mobile data" flag, observed by the send prompt and queue. */
     var onMetered = mutableStateOf(false)
 
-    fun refreshMetered() {
-        onMetered.value = NetworkMonitor.isMetered(App.context)
+    init {
+        viewModelScope.launch {
+            NetworkMonitor.observe(App.context).collect { onMetered.value = it }
+        }
     }
 
     /** Manual send from the queue screen: prompt on metered, else upload. */
@@ -241,7 +244,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        vm.refreshMetered()
         UploadWorker.kick()
         vm.refreshTags()
         if (App.autoUpdate && System.currentTimeMillis() - lastUpdateCheck >= UPDATE_CHECK_INTERVAL_MS) {
