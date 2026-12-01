@@ -1,5 +1,6 @@
 package dev.kalebjs.speakr.recorder.audio
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.IBinder
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainActivity
@@ -22,13 +24,13 @@ import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.ui.UiEvent
 import dev.kalebjs.speakr.recorder.ui.UiEvents
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.sqrt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 
 /**
  * Foreground capture via AudioRecord -> MediaCodec(AAC-LC) -> MediaMuxer(MP4).
@@ -70,13 +72,17 @@ class RecorderService : Service() {
                 if (state != State.IDLE) {
                     abortFlag = true
                     state = State.RELEASING
-                } else stopSelf()
+                } else {
+                    stopSelf()
+                }
             }
             ACTION_STOP -> {
                 if (state != State.IDLE) {
                     abortFlag = false
                     state = State.RELEASING
-                } else stopSelf()
+                } else {
+                    stopSelf()
+                }
             }
             // No action (system restart with a null intent) or an unknown
             // action must never be a valid start signal.
@@ -91,18 +97,20 @@ class RecorderService : Service() {
             NotificationChannel(
                 CHANNEL_ID,
                 getString(R.string.notification_channel_recording),
-                NotificationManager.IMPORTANCE_LOW
-            )
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
         val stopIntent = PendingIntent.getService(
-            this, 1,
+            this,
+            1,
             Intent(this, RecorderService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val openApp = PendingIntent.getActivity(
-            this, 0,
+            this,
+            0,
             Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification: Notification =
             Notification.Builder(this, CHANNEL_ID)
@@ -115,16 +123,26 @@ class RecorderService : Service() {
                     Notification.Action.Builder(
                         null,
                         getString(R.string.notification_stop),
-                        stopIntent
-                    ).build()
+                        stopIntent,
+                    ).build(),
                 )
                 .build()
-        startForeground(
-            NOTIF_ID, notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            startForeground(
+                NOTIF_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            )
+        } else {
+            // FOREGROUND_SERVICE_TYPE_MICROPHONE is API 30+; API 29 uses the
+            // two-argument form and takes the type from the manifest.
+            startForeground(NOTIF_ID, notification)
+        }
     }
 
+    // MainActivity checks RECORD_AUDIO before starting the service; the
+    // try/catch below also handles a permission revoked mid-flight.
+    @SuppressLint("MissingPermission")
     private fun startCapture() {
         val dir = File(getExternalFilesDir(null), "recordings").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())
@@ -142,14 +160,16 @@ class RecorderService : Service() {
 
         try {
             val minBuf = AudioRecord.getMinBufferSize(
-                sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
+                sampleRate,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
             )
             audioRecord = AudioRecord(
                 MediaRecorder.AudioSource.MIC,
                 sampleRate,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
-                minBuf * 4
+                minBuf * 4,
             )
             if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
                 throw IllegalStateException("AudioRecord init failed")
@@ -180,7 +200,9 @@ class RecorderService : Service() {
             App.recorder.onStarted(file.absolutePath)
             captureThread = Thread { captureLoop() }.apply { start() }
         } catch (e: Exception) {
-            try { transcriber?.stop() } catch (_: Exception) {}
+            try {
+                transcriber?.stop()
+            } catch (_: Exception) {}
             transcriber = null
             cleanupMedia(keepFile = false)
             UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_start_mic_busy)))
@@ -191,7 +213,9 @@ class RecorderService : Service() {
 
     private fun pauseCapture() {
         if (state != State.RECORDING) return
-        try { audioRecord?.stop() } catch (_: Exception) {}
+        try {
+            audioRecord?.stop()
+        } catch (_: Exception) {}
         transcriber?.pause()
         state = State.PAUSED
         App.recorder.onPaused(true)
@@ -200,7 +224,9 @@ class RecorderService : Service() {
 
     private fun resumeCapture() {
         if (state != State.PAUSED) return
-        try { audioRecord?.startRecording() } catch (_: Exception) {}
+        try {
+            audioRecord?.startRecording()
+        } catch (_: Exception) {}
         transcriber?.resume()
         state = State.RECORDING
         App.recorder.onPaused(false)
@@ -263,8 +289,13 @@ class RecorderService : Service() {
                     if (enc != null) {
                         val inIdx = enc.dequeueInputBuffer(10_000)
                         if (inIdx >= 0) {
-                            enc.queueInputBuffer(inIdx, 0, 0, totalSamples * 1_000_000L / sampleRate,
-                                MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            enc.queueInputBuffer(
+                                inIdx,
+                                0,
+                                0,
+                                totalSamples * 1_000_000L / sampleRate,
+                                MediaCodec.BUFFER_FLAG_END_OF_STREAM,
+                            )
                             eosSent = true
                         }
                     }
@@ -284,7 +315,8 @@ class RecorderService : Service() {
                             }
                             outIdx >= 0 -> {
                                 val outBuf = enc.getOutputBuffer(outIdx)
-                                if (outBuf != null && bufInfo.size > 0 &&
+                                if (outBuf != null &&
+                                    bufInfo.size > 0 &&
                                     bufInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0
                                 ) {
                                     muxer?.let { m ->
@@ -335,8 +367,8 @@ class RecorderService : Service() {
                                     PendingUpload(
                                         path = f.absolutePath,
                                         tagIds = emptyList(),
-                                        holdForReview = true
-                                    )
+                                        holdForReview = true,
+                                    ),
                                 )
                             }
                             UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_saved)))
@@ -367,16 +399,30 @@ class RecorderService : Service() {
     }
 
     private fun cleanupMedia(keepFile: Boolean) {
-        try { audioRecord?.stop() } catch (_: Exception) {}
-        try { audioRecord?.release() } catch (_: Exception) {}
+        try {
+            audioRecord?.stop()
+        } catch (_: Exception) {}
+        try {
+            audioRecord?.release()
+        } catch (_: Exception) {}
         audioRecord = null
-        try { transcriber?.stop() } catch (_: Exception) {}
+        try {
+            transcriber?.stop()
+        } catch (_: Exception) {}
         transcriber = null
-        try { encoder?.stop() } catch (_: Exception) {}
-        try { encoder?.release() } catch (_: Exception) {}
+        try {
+            encoder?.stop()
+        } catch (_: Exception) {}
+        try {
+            encoder?.release()
+        } catch (_: Exception) {}
         encoder = null
-        try { if (trackIndex >= 0) muxer?.stop() } catch (_: Exception) {}
-        try { muxer?.release() } catch (_: Exception) {}
+        try {
+            if (trackIndex >= 0) muxer?.stop()
+        } catch (_: Exception) {}
+        try {
+            muxer?.release()
+        } catch (_: Exception) {}
         muxer = null
         trackIndex = -1
         if (!keepFile) {

@@ -1,5 +1,6 @@
 package dev.kalebjs.speakr.recorder.update
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -8,12 +9,13 @@ import android.content.IntentFilter
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.util.Log
-import java.io.File
-import java.util.concurrent.TimeUnit
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 /** How the PackageInstaller commit ended (the actual install is asynchronous). */
 sealed interface InstallStatus {
@@ -39,10 +41,7 @@ sealed interface InstallResult {
  * Downloads the release APK and hands it to PackageInstaller. Also owns the
  * status broadcast that reports the user-confirmed result back to [SelfUpdate].
  */
-class Installer(
-    private val context: Context,
-    private val client: OkHttpClient,
-) {
+class Installer(private val context: Context, private val client: OkHttpClient) {
 
     private val installClient = client.newBuilder()
         .readTimeout(60, TimeUnit.SECONDS)
@@ -50,24 +49,22 @@ class Installer(
 
     private var statusReceiver: BroadcastReceiver? = null
 
-    suspend fun downloadAndInstall(
-        info: UpdateInfo,
-        onProgress: (Int) -> Unit,
-    ): InstallResult = withContext(Dispatchers.IO) {
-        val apk = download(info.apkUrl, onProgress) ?: return@withContext InstallResult.Failed
-        try {
-            install(apk)
-            InstallResult.Started
-        } catch (e: SecurityException) {
-            // Unknown-sources restriction: this app needs "Install unknown
-            // apps" enabled before the system will show the confirm dialog.
-            Log.i(TAG, "install blocked: ${e.message}")
-            InstallResult.UnknownSource
-        } catch (e: Exception) {
-            Log.i(TAG, "install skipped: ${e.message}")
-            InstallResult.Failed
+    suspend fun downloadAndInstall(info: UpdateInfo, onProgress: (Int) -> Unit): InstallResult =
+        withContext(Dispatchers.IO) {
+            val apk = download(info.apkUrl, onProgress) ?: return@withContext InstallResult.Failed
+            try {
+                install(apk)
+                InstallResult.Started
+            } catch (e: SecurityException) {
+                // Unknown-sources restriction: this app needs "Install unknown
+                // apps" enabled before the system will show the confirm dialog.
+                Log.i(TAG, "install blocked: ${e.message}")
+                InstallResult.UnknownSource
+            } catch (e: Exception) {
+                Log.i(TAG, "install skipped: ${e.message}")
+                InstallResult.Failed
+            }
         }
-    }
 
     /** OkHttp streaming download with progress. */
     private fun download(url: String, onProgress: (Int) -> Unit): File? = try {
@@ -102,7 +99,7 @@ class Installer(
     private fun install(apk: File) {
         val installer = context.packageManager.packageInstaller
         val sessionId = installer.createSession(
-            PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL),
         )
         val session = installer.openSession(sessionId)
         try {
@@ -142,9 +139,11 @@ class Installer(
     fun registerStatusReceiver(activity: android.app.Activity, onStatus: (InstallStatus) -> Unit) {
         if (statusReceiver != null) return
         val receiver = object : BroadcastReceiver() {
+            @SuppressLint("UnsafeIntentLaunch") // Sender is the system PackageInstaller.
             override fun onReceive(context: Context, intent: Intent) {
                 val status = intent.getIntExtra(
-                    PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE
+                    PackageInstaller.EXTRA_STATUS,
+                    PackageInstaller.STATUS_FAILURE,
                 )
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 // Unstash the confirm-dialog launcher intent when present.
@@ -171,11 +170,12 @@ class Installer(
             }
         }
         val filter = IntentFilter(INSTALL_ACTION)
-        if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            activity.registerReceiver(receiver, filter)
-        }
+        ContextCompat.registerReceiver(
+            activity,
+            receiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         statusReceiver = receiver
     }
 

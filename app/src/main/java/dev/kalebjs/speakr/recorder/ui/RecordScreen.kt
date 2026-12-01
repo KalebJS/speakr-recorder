@@ -1,10 +1,8 @@
 package dev.kalebjs.speakr.recorder.ui
 
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -34,13 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainViewModel
 import dev.kalebjs.speakr.recorder.R
 import dev.kalebjs.speakr.recorder.audio.RecorderService
 import dev.kalebjs.speakr.recorder.audio.RecordingState
-import dev.kalebjs.speakr.recorder.data.Tag
 import dev.kalebjs.speakr.recorder.update.SelfUpdate
 import dev.kalebjs.speakr.recorder.update.UpdateInfo
 import dev.kalebjs.speakr.recorder.update.UpdatePhase
@@ -113,7 +111,7 @@ fun RecordScreen(
                         message = micBlockedMessage,
                         actionLabel = openSettingsLabel,
                         withDismissAction = true,
-                        duration = SnackbarDuration.Long
+                        duration = SnackbarDuration.Long,
                     )
                     if (result == SnackbarResult.ActionPerformed) openAppSettings()
                 }
@@ -182,38 +180,38 @@ fun RecordScreen(
                         recording && !paused -> ContextCompat.startForegroundService(
                             App.context,
                             Intent(App.context, RecorderService::class.java)
-                                .setAction(RecorderService.ACTION_PAUSE)
+                                .setAction(RecorderService.ACTION_PAUSE),
                         )
                         recording && paused -> ContextCompat.startForegroundService(
                             App.context,
                             Intent(App.context, RecorderService::class.java)
-                                .setAction(RecorderService.ACTION_RESUME)
+                                .setAction(RecorderService.ACTION_RESUME),
                         )
                         pendingPath != null -> ContextCompat.startForegroundService(
                             App.context,
                             Intent(App.context, RecorderService::class.java)
-                                .setAction(RecorderService.ACTION_RESUME)
+                                .setAction(RecorderService.ACTION_RESUME),
                         )
                         else -> onStartRecording()
                     }
                 },
                 onOpenSettings = onOpenSettings,
                 onOpenDrawer = { drawerOpen = true },
-                onOpenQueue = { queueOpen = true }
+                onOpenQueue = { queueOpen = true },
             )
 
             if (queueOpen) {
                 QueueScreen(
                     vm = vm,
                     onMetered = onMetered,
-                    onBack = { queueOpen = false }
+                    onBack = { queueOpen = false },
                 )
             }
 
             // Drawn last so it stays visible above the queue screen.
             SnackbarHost(
                 hostState = snackbar,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp),
             )
         }
 
@@ -221,7 +219,7 @@ fun RecordScreen(
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { drawerOpen = false },
-                sheetState = sheetState
+                sheetState = sheetState,
             ) {
                 SubmissionDrawer(
                     recording = recording,
@@ -242,7 +240,7 @@ fun RecordScreen(
                                 ContextCompat.startForegroundService(
                                     App.context,
                                     Intent(App.context, RecorderService::class.java)
-                                        .setAction(RecorderService.ACTION_STOP)
+                                        .setAction(RecorderService.ACTION_STOP),
                                 )
                             }
                         }
@@ -254,14 +252,14 @@ fun RecordScreen(
                                 ContextCompat.startForegroundService(
                                     App.context,
                                     Intent(App.context, RecorderService::class.java)
-                                        .setAction(RecorderService.ACTION_ABORT)
+                                        .setAction(RecorderService.ACTION_ABORT),
                                 )
                             } else {
                                 vm.discard(p)
                             }
                             drawerOpen = false
                         }
-                    }
+                    },
                 )
             }
         }
@@ -271,11 +269,11 @@ fun RecordScreen(
     AnimatedVisibility(
         visible = successFlash,
         enter = fadeIn() + scaleIn(initialScale = 0.6f),
-        exit = fadeOut()
+        exit = fadeOut(),
     ) {
         Box(
             modifier = Modifier.fillMaxSize().alpha(0.92f),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -283,19 +281,19 @@ fun RecordScreen(
                 modifier = Modifier
                     .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 36.dp, vertical = 24.dp)
+                    .padding(horizontal = 36.dp, vertical = 24.dp),
             ) {
                 Icon(
                     Icons.Filled.Check,
                     contentDescription = null,
                     modifier = Modifier.size(44.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(R.string.record_success),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }
@@ -309,23 +307,23 @@ fun RecordScreen(
                 .alpha(0.55f)
                 .background(MaterialTheme.colorScheme.scrim)
                 .blockTouches(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp))
-                    .padding(horizontal = 40.dp, vertical = 28.dp)
+                    .padding(horizontal = 40.dp, vertical = 28.dp),
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(44.dp),
-                    strokeWidth = 4.dp
+                    strokeWidth = 4.dp,
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
                     stringResource(R.string.record_uploading),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }
@@ -355,7 +353,7 @@ fun RecordScreen(
                 }) {
                     Text(stringResource(R.string.metered_wait))
                 }
-            }
+            },
         )
     }
 
@@ -377,7 +375,7 @@ fun RecordScreen(
                 }) {
                     Text(stringResource(R.string.action_retry_now))
                 }
-            }
+            },
         )
     }
 
@@ -390,19 +388,19 @@ fun RecordScreen(
                 .alpha(0.55f)
                 .background(MaterialTheme.colorScheme.scrim)
                 .blockTouches(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp))
-                    .padding(horizontal = 40.dp, vertical = 28.dp)
+                    .padding(horizontal = 40.dp, vertical = 28.dp),
             ) {
                 CircularProgressIndicator(
                     progress = { updateProgress / 100f },
                     modifier = Modifier.size(44.dp),
-                    strokeWidth = 4.dp
+                    strokeWidth = 4.dp,
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -411,7 +409,7 @@ fun RecordScreen(
                             stringResource(R.string.update_downloading, updateProgress)
                         else -> stringResource(R.string.update_installing)
                     },
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }
@@ -429,7 +427,7 @@ fun RecordScreen(
                     SelfUpdate.clearUnknownSourceFlag()
                     runCatching {
                         val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                            .setData(android.net.Uri.parse("package:${App.context.packageName}"))
+                            .setData("package:${App.context.packageName}".toUri())
                         App.context.startActivity(intent)
                     }
                 }) {
@@ -440,10 +438,9 @@ fun RecordScreen(
                 TextButton(onClick = { SelfUpdate.clearUnknownSourceFlag() }) {
                     Text(stringResource(R.string.action_not_now))
                 }
-            }
+            },
         )
     }
-
 }
 
 /** Structural state only; fast-changing fields are collected lower in the tree. */
@@ -469,7 +466,7 @@ private fun ElapsedText(modifier: Modifier = Modifier) {
         text = formatElapsed(elapsed),
         style = MaterialTheme.typography.displayMedium,
         fontFamily = FontFamily.Monospace,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -483,7 +480,7 @@ private fun MainLayout(
     onPrimaryButton: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDrawer: () -> Unit,
-    onOpenQueue: () -> Unit
+    onOpenQueue: () -> Unit,
 ) {
     val downloadingMessage = stringResource(R.string.record_update_downloading_toast)
     BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(24.dp)) {
@@ -491,12 +488,12 @@ private fun MainLayout(
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (pendingCount > 0) {
                     AssistChip(
@@ -506,10 +503,10 @@ private fun MainLayout(
                                 pluralStringResource(
                                     R.plurals.record_pending_chip,
                                     pendingCount,
-                                    pendingCount
-                                )
+                                    pendingCount,
+                                ),
                             )
-                        }
+                        },
                     )
                 } else {
                     Spacer(Modifier.width(8.dp))
@@ -517,7 +514,7 @@ private fun MainLayout(
                 IconButton(onClick = onOpenSettings) {
                     Icon(
                         Icons.Filled.Settings,
-                        contentDescription = stringResource(R.string.cd_open_settings)
+                        contentDescription = stringResource(R.string.cd_open_settings),
                     )
                 }
             }
@@ -526,18 +523,18 @@ private fun MainLayout(
                 Row(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         TimerRow(recording = recording, paused = paused)
                         Spacer(Modifier.height(24.dp))
                         LiveWaveform(
                             active = recording && !paused,
-                            pendingPath = pendingPath
+                            pendingPath = pendingPath,
                         )
                         LiveCaption(visible = recording && !paused)
                         UpdateBannerCard(
@@ -546,25 +543,25 @@ private fun MainLayout(
                                 UiEvents.emit(UiEvent.Toast(downloadingMessage))
                                 SelfUpdate.downloadAndInstall()
                             },
-                            onDismiss = { SelfUpdate.dismiss() }
+                            onDismiss = { SelfUpdate.dismiss() },
                         )
                     }
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         RecordButton(
                             recording = recording && !paused,
                             paused = paused,
-                            onClick = onPrimaryButton
+                            onClick = onPrimaryButton,
                         )
                         Spacer(Modifier.height(24.dp))
                         RecordStatus(
                             recording = recording,
                             paused = paused,
                             pendingPath = pendingPath,
-                            pendingCount = pendingCount
+                            pendingCount = pendingCount,
                         )
                     }
                 }
@@ -572,13 +569,13 @@ private fun MainLayout(
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     TimerRow(recording = recording, paused = paused)
                     Spacer(Modifier.height(32.dp))
                     LiveWaveform(
                         active = recording && !paused,
-                        pendingPath = pendingPath
+                        pendingPath = pendingPath,
                     )
                     LiveCaption(visible = recording && !paused)
                     UpdateBannerCard(
@@ -587,20 +584,20 @@ private fun MainLayout(
                             UiEvents.emit(UiEvent.Toast(downloadingMessage))
                             SelfUpdate.downloadAndInstall()
                         },
-                        onDismiss = { SelfUpdate.dismiss() }
+                        onDismiss = { SelfUpdate.dismiss() },
                     )
                     Spacer(Modifier.height(48.dp))
                     RecordButton(
                         recording = recording && !paused,
                         paused = paused,
-                        onClick = onPrimaryButton
+                        onClick = onPrimaryButton,
                     )
                     Spacer(Modifier.height(24.dp))
                     RecordStatus(
                         recording = recording,
                         paused = paused,
                         pendingPath = pendingPath,
-                        pendingCount = pendingCount
+                        pendingCount = pendingCount,
                     )
                 }
             }
@@ -609,9 +606,12 @@ private fun MainLayout(
                 DrawerHandle(
                     onClick = onOpenDrawer,
                     label = stringResource(
-                        if (recording) R.string.record_drawer_tags
-                        else R.string.record_drawer_review
-                    )
+                        if (recording) {
+                            R.string.record_drawer_tags
+                        } else {
+                            R.string.record_drawer_review
+                        },
+                    ),
                 )
             } else {
                 Spacer(Modifier.height(8.dp))
@@ -621,17 +621,13 @@ private fun MainLayout(
 }
 
 @Composable
-private fun TimerRow(
-    recording: Boolean,
-    paused: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun TimerRow(recording: Boolean, paused: Boolean, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         if (recording && !paused) {
             Box(
                 Modifier
                     .size(10.dp)
-                    .background(MaterialTheme.colorScheme.error, CircleShape)
+                    .background(MaterialTheme.colorScheme.error, CircleShape),
             )
             Spacer(Modifier.width(10.dp))
         }
@@ -655,13 +651,13 @@ private fun RecordStatus(
             pendingCount > 0 -> pluralStringResource(
                 R.plurals.record_status_queued,
                 pendingCount,
-                pendingCount
+                pendingCount,
             )
             else -> stringResource(R.string.record_tap_to_record)
         },
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -672,19 +668,19 @@ private fun DrawerHandle(onClick: () -> Unit, label: String) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 Icons.Filled.KeyboardArrowUp,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
         }
@@ -692,15 +688,11 @@ private fun DrawerHandle(onClick: () -> Unit, label: String) {
 }
 
 @Composable
-private fun UpdateBannerCard(
-    update: UpdateInfo?,
-    onUpdate: () -> Unit,
-    onDismiss: () -> Unit
-) {
+private fun UpdateBannerCard(update: UpdateInfo?, onUpdate: () -> Unit, onDismiss: () -> Unit) {
     AnimatedVisibility(
         visible = update != null,
         enter = fadeIn() + scaleIn(initialScale = 0.9f),
-        exit = fadeOut()
+        exit = fadeOut(),
     ) {
         Row(
             modifier = Modifier
@@ -709,16 +701,16 @@ private fun UpdateBannerCard(
                 .clip(RoundedCornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.secondaryContainer)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(
                     R.string.record_update_available,
-                    update?.tag?.removePrefix("v") ?: ""
+                    update?.tag?.removePrefix("v") ?: "",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             TextButton(onClick = onUpdate) {
                 Text(stringResource(R.string.action_update))
@@ -726,7 +718,7 @@ private fun UpdateBannerCard(
             IconButton(onClick = onDismiss) {
                 Icon(
                     Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.cd_dismiss_update)
+                    contentDescription = stringResource(R.string.cd_dismiss_update),
                 )
             }
         }
@@ -739,8 +731,8 @@ private fun openAppSettings() {
         ctx.startActivity(
             Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:${ctx.packageName}")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                "package:${ctx.packageName}".toUri(),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
 }

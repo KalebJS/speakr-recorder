@@ -2,6 +2,7 @@ package dev.kalebjs.speakr.recorder.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,11 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** User-visible configuration. Immutable so Compose can observe it as state. */
-data class Settings(
-    val serverUrl: String = "",
-    val apiToken: String = "",
-    val autoUpdate: Boolean = true,
-) {
+data class Settings(val serverUrl: String = "", val apiToken: String = "", val autoUpdate: Boolean = true) {
     val isConfigured: Boolean get() = serverUrl.isNotEmpty() && apiToken.isNotEmpty()
 }
 
@@ -41,18 +38,18 @@ class SettingsRepository(private val context: Context) {
 
     fun setServerUrl(url: String) {
         val normalized = url.trim().trimEnd('/')
-        prefs.edit().putString(KEY_SERVER_URL, normalized).apply()
+        prefs.edit { putString(KEY_SERVER_URL, normalized) }
         _state.value = _state.value.copy(serverUrl = normalized)
     }
 
     fun setApiToken(token: String) {
         val trimmed = token.trim()
-        prefs.edit().putString(KEY_API_TOKEN, trimmed).apply()
+        prefs.edit { putString(KEY_API_TOKEN, trimmed) }
         _state.value = _state.value.copy(apiToken = trimmed)
     }
 
     fun setAutoUpdate(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
+        prefs.edit { putBoolean(KEY_AUTO_UPDATE, enabled) }
         _state.value = _state.value.copy(autoUpdate = enabled)
     }
 
@@ -87,9 +84,11 @@ class SettingsRepository(private val context: Context) {
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
             .build()
         return EncryptedSharedPreferences.create(
-            context, PREFS_NAME, masterKey,
+            context,
+            PREFS_NAME,
+            masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
     }
 

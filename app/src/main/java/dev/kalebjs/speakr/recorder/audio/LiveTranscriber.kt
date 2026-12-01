@@ -1,5 +1,6 @@
 package dev.kalebjs.speakr.recorder.audio
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.media.AudioFormat
@@ -67,6 +68,7 @@ class LiveTranscriber(
     private var lastPartialPostMs = 0L
 
     @Volatile private var running = false
+
     @Volatile private var capturing = false
 
     /** False = recognition unavailable or given up on; the UI just shows nothing. */
@@ -114,7 +116,9 @@ class LiveTranscriber(
             out.write(bytes, 0, size)
         } catch (_: IOException) {
             synchronized(pipeLock) {
-                try { pipeOut?.close() } catch (_: IOException) {}
+                try {
+                    pipeOut?.close()
+                } catch (_: IOException) {}
                 pipeOut = null
             }
         }
@@ -125,7 +129,9 @@ class LiveTranscriber(
         capturing = false
         closePipeOut()
         main.post {
-            try { recognizer?.stopListening() } catch (_: Exception) {}
+            try {
+                recognizer?.stopListening()
+            } catch (_: Exception) {}
         }
     }
 
@@ -146,8 +152,12 @@ class LiveTranscriber(
         main.post {
             val rec = recognizer
             recognizer = null
-            try { rec?.stopListening() } catch (_: Exception) {}
-            try { rec?.destroy() } catch (_: Exception) {}
+            try {
+                rec?.stopListening()
+            } catch (_: Exception) {}
+            try {
+                rec?.destroy()
+            } catch (_: Exception) {}
         }
     }
 
@@ -185,7 +195,9 @@ class LiveTranscriber(
     }
 
     private fun recreateRecognizer() {
-        try { recognizer?.destroy() } catch (_: Exception) {}
+        try {
+            recognizer?.destroy()
+        } catch (_: Exception) {}
         recognizer = createRecognizer()
         if (recognizer == null) {
             available = false
@@ -200,6 +212,7 @@ class LiveTranscriber(
      * of the pipe. Device verification is still pending (plan open question 5);
      * do not assume the tee is in use below API 33.
      */
+    @SuppressLint("InlinedApi")
     private fun buildAudioIntent(readEnd: ParcelFileDescriptor): Intent =
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -225,20 +238,26 @@ class LiveTranscriber(
     private fun openFreshPipe(): ParcelFileDescriptor {
         val pipe = ParcelFileDescriptor.createPipe()
         synchronized(pipeLock) {
-            try { pipeOut?.close() } catch (_: IOException) {}
+            try {
+                pipeOut?.close()
+            } catch (_: IOException) {}
             pipeOut = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
         }
         return pipe[0]
     }
 
     private fun closeActiveReadEnd() {
-        try { activeReadEnd?.close() } catch (_: Exception) {}
+        try {
+            activeReadEnd?.close()
+        } catch (_: Exception) {}
         activeReadEnd = null
     }
 
     private fun closePipeOut() {
         synchronized(pipeLock) {
-            try { pipeOut?.close() } catch (_: IOException) {}
+            try {
+                pipeOut?.close()
+            } catch (_: IOException) {}
             pipeOut = null
         }
     }

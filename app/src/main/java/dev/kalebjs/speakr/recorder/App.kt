@@ -1,5 +1,6 @@
 package dev.kalebjs.speakr.recorder
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentValues
 import android.content.Context
@@ -13,7 +14,6 @@ import dev.kalebjs.speakr.recorder.data.UploadQueueFile
 import dev.kalebjs.speakr.recorder.data.UploadQueueRepository
 import dev.kalebjs.speakr.recorder.net.NetworkMonitor
 import dev.kalebjs.speakr.recorder.upload.UploadWorker
-import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,12 +22,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.File
 
 /**
  * Process-wide wiring: application context, repositories, and the recording
  * controller. UI state lives in StateFlows owned by those objects; one-shot
  * messages go through [dev.kalebjs.speakr.recorder.ui.UiEvents].
  */
+@SuppressLint("StaticFieldLeak") // Application context lives for the process by design.
 object App {
     lateinit var context: Context
         private set
@@ -62,7 +64,7 @@ object App {
         settings = SettingsRepository(app)
         queue = UploadQueueRepository(
             UploadQueueFile(File(app.filesDir, "upload_queue.json"), json),
-            appScope
+            appScope,
         )
         queue.start()
         loadTagsCache()
@@ -83,7 +85,9 @@ object App {
             } catch (_: Exception) {
                 emptyList()
             }
-        } else emptyList()
+        } else {
+            emptyList()
+        }
         if (_tags.value.isEmpty()) _tags.value = cached
         return cached
     }
@@ -111,7 +115,7 @@ object App {
                 arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
                 "${MediaStore.MediaColumns.DISPLAY_NAME} = ?",
                 arrayOf(name),
-                null
+                null,
             )?.use { it.count > 0 } == true
             if (existing) {
                 val dot = name.lastIndexOf('.')

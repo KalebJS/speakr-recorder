@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.R
@@ -61,7 +62,7 @@ internal fun SubmissionDrawer(
         },
         onSubmit = { onSubmit(selected) },
         onDiscard = onDiscard,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -81,14 +82,14 @@ private fun SubmissionDrawerContent(
 ) {
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (recording && !paused) {
                 Box(
                     Modifier
                         .size(10.dp)
-                        .background(MaterialTheme.colorScheme.error, CircleShape)
+                        .background(MaterialTheme.colorScheme.error, CircleShape),
                 )
                 Spacer(Modifier.width(10.dp))
             }
@@ -100,7 +101,7 @@ private fun SubmissionDrawerContent(
                         stringResource(R.string.drawer_paused, formatElapsed(elapsed))
                     else -> stringResource(R.string.drawer_ready)
                 },
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
         }
 
@@ -112,25 +113,25 @@ private fun SubmissionDrawerContent(
                 else -> stringResource(R.string.drawer_pick_tags)
             },
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         TagChipRow(
             tags = tags,
             selected = selected,
-            onToggle = onToggle
+            onToggle = onToggle,
         )
 
         Button(
             onClick = onSubmit,
             enabled = enabled && !uploading && (!recording || paused),
-            modifier = Modifier.fillMaxWidth().height(52.dp)
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             if (uploading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.drawer_uploading))
@@ -140,18 +141,18 @@ private fun SubmissionDrawerContent(
                         recording && !paused -> stringResource(R.string.drawer_stop_to_send)
                         recording && paused -> stringResource(R.string.drawer_finish_and_send)
                         else -> stringResource(R.string.drawer_send)
-                    }
+                    },
                 )
             }
         }
         OutlinedButton(
             onClick = onDiscard,
             enabled = enabled && !uploading && (!recording || paused),
-            modifier = Modifier.fillMaxWidth().height(48.dp)
+            modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
             Text(
                 stringResource(R.string.drawer_discard),
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -160,23 +161,22 @@ private fun SubmissionDrawerContent(
 /** Flowing chip layout — wraps naturally, no ragged fixed rows. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TagChipRow(
-    tags: List<Tag>,
-    selected: List<Long>,
-    onToggle: (Tag) -> Unit
-) {
+private fun TagChipRow(tags: List<Tag>, selected: List<Long>, onToggle: (Tag) -> Unit) {
     if (tags.isEmpty()) {
         Text(
             stringResource(R.string.drawer_no_tags),
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
         )
         return
     }
     FlowRow {
         tags.forEach { tag ->
             val isSel = selected.contains(tag.id)
-            val bg = if (isSel) parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.surfaceVariant
+            val bg = if (isSel) {
+                parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
             val fg = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
             val description = stringResource(R.string.cd_tag_chip, tag.name)
             Box(
@@ -187,10 +187,10 @@ private fun TagChipRow(
                     .toggleable(
                         value = isSel,
                         role = Role.Checkbox,
-                        onValueChange = { onToggle(tag) }
+                        onValueChange = { onToggle(tag) },
                     )
                     .semantics { contentDescription = description }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Text(tag.name, color = fg, fontSize = 14.sp)
             }
@@ -201,7 +201,7 @@ private fun TagChipRow(
 private fun parseTagColor(hex: String?): Color? {
     if (hex == null || !hex.startsWith("#") || hex.length < 7) return null
     return try {
-        Color(android.graphics.Color.parseColor(hex))
+        Color(hex.toColorInt())
     } catch (_: Exception) {
         null
     }
@@ -218,13 +218,13 @@ private fun SubmissionDrawerPreview() {
             enabled = true,
             tags = listOf(
                 Tag(id = 1, name = "Work", color = "#FF8A00"),
-                Tag(id = 2, name = "Personal", color = null)
+                Tag(id = 2, name = "Personal", color = null),
             ),
             elapsed = 42,
             selected = listOf(1L),
             onToggle = {},
             onSubmit = {},
-            onDiscard = {}
+            onDiscard = {},
         )
     }
 }
