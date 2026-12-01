@@ -62,8 +62,8 @@ class LiveTranscriber(
      */
     private var scratch = ByteArray(0)
 
-    /** Finals from earlier sessions of this recording, space-joined. */
-    private val accumulated = StringBuilder()
+    /** Append-only transcript across utterances and recognizer sessions. */
+    private val transcript = TranscriptAssembler()
     private var failStreak = 0
     private var lastPartialPostMs = 0L
 
@@ -78,7 +78,7 @@ class LiveTranscriber(
     fun start() {
         running = true
         capturing = true
-        accumulated.setLength(0)
+        transcript.reset()
         failStreak = 0
         try {
             recognizer = createRecognizer()
@@ -173,6 +173,10 @@ class LiveTranscriber(
 
     private fun startSession() {
         val rec = recognizer ?: return
+        // A session can end without a final result (timeout, pause, error).
+        // Keep whatever it last showed before its replacement starts, or the
+        // first partial of the new session would erase that text.
+        transcript.startSession()
         closeActiveReadEnd()
         val readEnd = openFreshPipe()
         activeReadEnd = readEnd
@@ -226,12 +230,9 @@ class LiveTranscriber(
             }
         }
 
-    /** accumulated + current partial, published to the transcript state. */
-    private fun postTranscript(partial: String) {
-        val sb = StringBuilder(accumulated)
-        if (sb.isNotEmpty() && partial.isNotEmpty()) sb.append(' ')
-        sb.append(partial)
-        onTranscript(sb.toString())
+    /** Published to the transcript state. */
+    private fun postTranscript() {
+        onTranscript(transcript.toString())
     }
 
     /** Closes the previous write end (EOF for the old session) and opens a new pipe. */
@@ -268,7 +269,13 @@ class LiveTranscriber(
             failStreak = 0
         }
 
-        override fun onBeginningOfSpeech() {}
+        override fun onBeginningOfSpeech() {
+            // The previous utterance is complete: keep its text before the
+            // first partial of this one replaces the hypothesis.
+            transcript.beginUtterance()
+            postTranscript()
+        }
+
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray) {}
         override fun onEndOfSpeech() {}
@@ -280,10 +287,12 @@ class LiveTranscriber(
                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull().orEmpty()
             if (partial.isEmpty()) return
+            // Keep the latest revision even when the UI post is throttled.
+            transcript.onPartial(partial)
             val now = SystemClock.elapsedRealtime()
             if (now - lastPartialPostMs < PARTIAL_MIN_INTERVAL_MS) return
             lastPartialPostMs = now
-            postTranscript(partial)
+            postTranscript()
         }
 
         override fun onResults(results: Bundle?) {
@@ -291,17 +300,17 @@ class LiveTranscriber(
             val best = results
                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull().orEmpty()
-            if (best.isNotEmpty()) {
-                if (accumulated.isNotEmpty()) accumulated.append(' ')
-                accumulated.append(best)
-            }
+            transcript.onFinal(best)
             failStreak = 0
-            postTranscript("")
+            postTranscript()
             restartSession()
         }
 
         override fun onError(error: Int) {
             if (!running) return
+            // No final is coming, so whatever the session last showed must
+            // survive its replacement.
+            transcript.endSession()
             if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
                 recreateRecognizer()
             }
