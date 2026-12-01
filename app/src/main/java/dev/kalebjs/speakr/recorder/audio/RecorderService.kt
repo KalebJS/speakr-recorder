@@ -16,7 +16,10 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.MainActivity
 import dev.kalebjs.speakr.recorder.R
@@ -54,6 +57,15 @@ class RecorderService : Service() {
     private var elapsedSeconds = 0L
     private var totalSamples = 0L
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val timer = MeetingTimer()
+
+    // Written on the main thread (set/clear actions) and read on the capture
+    // thread, which is what actually fires the timer.
+    @Volatile private var lastTimerTickSeconds: Long? = null
+
+    @Volatile private var lastTimerNotificationMinute: Long? = null
+
     private val sampleRate = 48_000
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -68,6 +80,8 @@ class RecorderService : Service() {
             }
             ACTION_PAUSE -> pauseCapture()
             ACTION_RESUME -> resumeCapture()
+            ACTION_SET_TIMER -> handleSetTimerIntent(intent)
+            ACTION_CLEAR_TIMER -> handleClearTimerIntent()
             ACTION_ABORT -> {
                 if (state != State.IDLE) {
                     abortFlag = true
@@ -89,6 +103,23 @@ class RecorderService : Service() {
             else -> stopSelf()
         }
         return START_NOT_STICKY
+    }
+
+    /** A missing session means there is nothing to time; don't linger as an FGS. */
+    private fun handleSetTimerIntent(intent: Intent?) {
+        if (state == State.RECORDING || state == State.PAUSED) {
+            setTimer(intent?.getLongExtra(EXTRA_TIMER_SECONDS, 0L) ?: 0L)
+        } else {
+            stopSelf()
+        }
+    }
+
+    private fun handleClearTimerIntent() {
+        if (state == State.RECORDING || state == State.PAUSED) {
+            clearTimer()
+        } else {
+            stopSelf()
+        }
     }
 
     private fun notifyForeground(text: String) {
@@ -144,6 +175,9 @@ class RecorderService : Service() {
     // try/catch below also handles a permission revoked mid-flight.
     @SuppressLint("MissingPermission")
     private fun startCapture() {
+        timer.clear()
+        lastTimerTickSeconds = null
+        lastTimerNotificationMinute = null
         val dir = File(getExternalFilesDir(null), "recordings").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())
         val file = try {
@@ -199,16 +233,21 @@ class RecorderService : Service() {
             elapsedSeconds = 0L
             App.recorder.onStarted(file.absolutePath)
             captureThread = Thread { captureLoop() }.apply { start() }
-        } catch (e: Exception) {
-            try {
-                transcriber?.stop()
-            } catch (_: Exception) {}
-            transcriber = null
-            cleanupMedia(keepFile = false)
-            UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_start_mic_busy)))
-            state = State.IDLE
-            stopSelf()
+        } catch (_: Exception) {
+            failStart()
         }
+    }
+
+    /** Tear down a start that failed after the recording file was reserved. */
+    private fun failStart() {
+        try {
+            transcriber?.stop()
+        } catch (_: Exception) {}
+        transcriber = null
+        cleanupMedia(keepFile = false)
+        UiEvents.emit(UiEvent.Toast(getString(R.string.recorder_start_mic_busy)))
+        state = State.IDLE
+        stopSelf()
     }
 
     private fun pauseCapture() {
@@ -219,7 +258,7 @@ class RecorderService : Service() {
         transcriber?.pause()
         state = State.PAUSED
         App.recorder.onPaused(true)
-        notifyForeground(getString(R.string.notification_paused))
+        notifyForeground(notificationText())
     }
 
     private fun resumeCapture() {
@@ -230,7 +269,7 @@ class RecorderService : Service() {
         transcriber?.resume()
         state = State.RECORDING
         App.recorder.onPaused(false)
-        notifyForeground(getString(R.string.notification_recording))
+        notifyForeground(notificationText())
     }
 
     /** Capture loop: PCM in -> encoder -> muxer. Handles pause (no reads) and EOS. */
@@ -245,6 +284,7 @@ class RecorderService : Service() {
                 val recording = state == State.RECORDING
                 val releasing = state == State.RELEASING
                 if (state == State.IDLE) break
+                if (recording || state == State.PAUSED) tickTimer()
 
                 if (recording) {
                     val enc = encoder
@@ -347,6 +387,9 @@ class RecorderService : Service() {
             // Keep/delete is decided by `aborted`: the file is discarded only
             // when the session was explicitly aborted.
             val aborted = state == State.RELEASING && abortFlag
+            timer.clear()
+            lastTimerTickSeconds = null
+            lastTimerNotificationMinute = null
             cleanupMedia(keepFile = !aborted)
             state = State.IDLE
             App.recorder.onFinished()
@@ -398,6 +441,95 @@ class RecorderService : Service() {
         } catch (_: Exception) {}
     }
 
+    /** Arm or replace the wall-clock timer for the current session. */
+    private fun setTimer(durationSeconds: Long) {
+        if (durationSeconds !in MIN_TIMER_SECONDS..MAX_TIMER_SECONDS) return
+        val now = SystemClock.elapsedRealtime()
+        timer.start(durationSeconds, now)
+        lastTimerTickSeconds = durationSeconds
+        lastTimerNotificationMinute = minutesLeft(durationSeconds)
+        App.recorder.onTimerSet(durationSeconds, durationSeconds)
+        notifyForeground(notificationText())
+    }
+
+    private fun clearTimer() {
+        timer.clear()
+        lastTimerTickSeconds = null
+        lastTimerNotificationMinute = null
+        App.recorder.onTimerCleared()
+        notifyForeground(notificationText())
+    }
+
+    /** Publish the countdown from the capture loop and fire it at zero. */
+    private fun tickTimer() {
+        val now = SystemClock.elapsedRealtime()
+        val remaining = timer.remainingSeconds(now) ?: return
+        if (remaining != lastTimerTickSeconds) {
+            lastTimerTickSeconds = remaining
+            App.recorder.onTimerTick(remaining)
+            if (remaining > 0) updateTimerNotification(remaining)
+        }
+        if (timer.hasExpired(now)) expireTimer()
+    }
+
+    /**
+     * Fire once: clear state first so the chip disappears, then pause on the
+     * main thread (notification/service calls stay off the capture thread).
+     */
+    private fun expireTimer() {
+        timer.clear()
+        lastTimerTickSeconds = null
+        lastTimerNotificationMinute = null
+        App.recorder.onTimerCleared()
+        mainHandler.post {
+            when (state) {
+                State.RECORDING -> {
+                    pauseCapture()
+                    UiEvents.emit(UiEvent.Toast(getString(R.string.timer_ended)))
+                }
+                State.PAUSED -> notifyForeground(notificationText())
+                else -> Unit
+            }
+        }
+    }
+
+    /** Refresh the notification at most once per displayed minute. */
+    private fun updateTimerNotification(remainingSeconds: Long) {
+        val minutes = minutesLeft(remainingSeconds)
+        if (minutes == lastTimerNotificationMinute) return
+        lastTimerNotificationMinute = minutes
+        mainHandler.post {
+            if (state == State.RECORDING || state == State.PAUSED) {
+                notifyForeground(notificationText())
+            }
+        }
+    }
+
+    private fun minutesLeft(remainingSeconds: Long): Long =
+        (remainingSeconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE
+
+    private fun notificationText(): String {
+        val remaining = timer.remainingSeconds(SystemClock.elapsedRealtime())
+        if (remaining != null && remaining > 0) {
+            val minutes = minutesLeft(remaining)
+            return getString(
+                if (state == State.PAUSED) {
+                    R.string.notification_paused_timer
+                } else {
+                    R.string.notification_recording_timer
+                },
+                minutes,
+            )
+        }
+        return getString(
+            if (state == State.PAUSED) {
+                R.string.notification_paused
+            } else {
+                R.string.notification_recording
+            },
+        )
+    }
+
     private fun cleanupMedia(keepFile: Boolean) {
         try {
             audioRecord?.stop()
@@ -447,5 +579,12 @@ class RecorderService : Service() {
         const val ACTION_PAUSE = "dev.kalebjs.speakr.recorder.PAUSE"
         const val ACTION_RESUME = "dev.kalebjs.speakr.recorder.RESUME"
         const val ACTION_ABORT = "dev.kalebjs.speakr.recorder.ABORT"
+        const val ACTION_SET_TIMER = "dev.kalebjs.speakr.recorder.SET_TIMER"
+        const val ACTION_CLEAR_TIMER = "dev.kalebjs.speakr.recorder.CLEAR_TIMER"
+        const val EXTRA_TIMER_SECONDS = "dev.kalebjs.speakr.recorder.EXTRA_TIMER_SECONDS"
+
+        private const val MIN_TIMER_SECONDS = 60L
+        private const val MAX_TIMER_SECONDS = 7_200L
+        private const val SECONDS_PER_MINUTE = 60L
     }
 }

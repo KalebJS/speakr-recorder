@@ -10,6 +10,7 @@ One button. Record. Pick a tag. It lands in your Speakr, transcribed and summari
 - **Background recording** — a foreground service keeps capture running with the screen off or while you use other apps (persistent notification with a Stop action)
 - **Clean capture** — AAC-LC, 48 kHz, 128 kbps mono in MPEG-4: high voice quality, small files, and mono keeps Speakr's speaker diarization accurate
 - **Live transcription captions** — while recording, the newest few words appear on-screen as a fading live caption, recognized entirely on-device (nothing leaves the phone); tap the caption for a full-screen live transcript that follows along as you speak
+- **Meeting timer** — set a countdown while recording and the recorder pauses itself when time runs out; the timer icon opens a dial picker with presets and a fine slider, and the remaining time stays visible on the record screen and the notification
 - **Pre-existing tags** — your Speakr tags are fetched and shown as color-coded chips; attach one (or several) before sending
 - **Offline queue** — recordings are saved locally first. If your server is unreachable, uploads retry automatically with backoff; a "pending" chip shows the queue count
 - **Private by design** — your server URL and API token are stored in EncryptedSharedPreferences on-device and sent nowhere but your own instance
@@ -98,7 +99,8 @@ stops working; the encrypted-file format must be migrated at the same time.
 1. Install the APK and open **Speakr Recorder**
 2. Enter your Speakr server URL (e.g. `https://speakr.example.com`) and an API token (Speakr → Settings → API Tokens), then **Test connection**
 3. Tap the big button to record; tap again to pause or resume
-4. Pause (or use the notification's Stop action), open **Tags & send**, pick tags (optional), then **Send to Speakr**
+4. While recording, tap the **timer** icon (top right) to set a meeting timer — the recording pauses automatically when it runs out
+5. Pause (or use the notification's Stop action), open **Tags & send**, pick tags (optional), then **Send to Speakr**
 
 Recordings you send appear in your Speakr web UI like any other upload.
 

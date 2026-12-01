@@ -36,6 +36,26 @@
     <string name="record_update_available">Update available — %1$s</string>
     <string name="record_update_downloading_toast">Downloading update…</string>
 
+    <!-- Meeting timer -->
+    <string name="timer_title">Meeting timer</string>
+    <string name="timer_subtitle">Pause the recording automatically when the time is up.</string>
+    <string name="timer_start">Start timer</string>
+    <string name="timer_update">Update timer</string>
+    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_active_title">Timer running</string>
+    <string name="timer_active_remaining">%1$s left</string>
+    <string name="timer_remaining">%1$s left</string>
+    <string name="timer_ended">Timer ended — recording paused</string>
+    <string name="timer_ends_at">Recording will pause at %1$s</string>
+    <string name="timer_unit">min</string>
+    <string name="timer_value_minutes">%1$d min</string>
+    <string name="timer_preset_hour">%1$d hr</string>
+    <string name="timer_custom">Custom</string>
+    <plurals name="timer_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+
     <!-- Record button / accessibility -->
     <string name="cd_record_start">Start recording</string>
     <string name="cd_record_pause">Pause recording</string>
@@ -44,6 +64,8 @@
     <string name="cd_dismiss_update">Dismiss update</string>
     <string name="cd_tag_chip">Tag %1$s</string>
     <string name="cd_open_transcript">Open full transcript</string>
+    <string name="cd_meeting_timer">Open meeting timer</string>
+    <string name="cd_timer_remaining">Timer: %1$s remaining. Open meeting timer.</string>
 
     <!-- Live transcript page -->
     <string name="transcript_title">Live transcript</string>
@@ -138,6 +160,8 @@
     <string name="notification_recording_title">Speakr Recorder</string>
     <string name="notification_recording">Recording…</string>
     <string name="notification_paused">Paused — open the app to review</string>
+    <string name="notification_recording_timer">Recording · %1$d min left</string>
+    <string name="notification_paused_timer">Paused · %1$d min left</string>
     <string name="notification_stop">Stop</string>
     <string name="recorder_start_storage">Could not start recorder (storage unavailable)</string>
     <string name="recorder_start_mic_busy">Could not start recorder (mic busy?)</string>

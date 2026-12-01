@@ -119,12 +119,16 @@ fun RecordScreen(
     var drawerOpen by rememberSaveable { mutableStateOf(false) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     var transcriptOpen by rememberSaveable { mutableStateOf(false) }
+    var timerSheetOpen by rememberSaveable { mutableStateOf(false) }
     var submitAfterStop by remember { mutableStateOf<List<Long>?>(null) }
 
-    // The transcript page belongs to the live session; hand the screen back
-    // to the review flow once the recording ends.
+    // The transcript page and timer sheet belong to the live session; hand the
+    // screen back to the review flow once the recording ends.
     LaunchedEffect(recording) {
-        if (!recording) transcriptOpen = false
+        if (!recording) {
+            transcriptOpen = false
+            timerSheetOpen = false
+        }
     }
 
     // Open the submission drawer automatically when a recording finishes.
@@ -176,6 +180,7 @@ fun RecordScreen(
             MainLayout(
                 recording = recording,
                 paused = paused,
+                timerActive = screen.timerActive,
                 pendingPath = pendingPath,
                 pendingCount = pendingCount,
                 updateInfo = updateInfo,
@@ -203,6 +208,7 @@ fun RecordScreen(
                 onOpenDrawer = { drawerOpen = true },
                 onOpenQueue = { queueOpen = true },
                 onOpenTranscript = { transcriptOpen = true },
+                onOpenTimer = { timerSheetOpen = true },
             )
 
             if (queueOpen) {
@@ -276,6 +282,26 @@ fun RecordScreen(
                             }
                             drawerOpen = false
                         }
+                    },
+                )
+            }
+        }
+
+        if (timerSheetOpen) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = { timerSheetOpen = false },
+                sheetState = sheetState,
+            ) {
+                MeetingTimerSheet(
+                    initialTotalSeconds = screen.timerTotalSeconds,
+                    onSet = { seconds ->
+                        setMeetingTimer(seconds)
+                        timerSheetOpen = false
+                    },
+                    onCancelTimer = {
+                        clearMeetingTimer()
+                        timerSheetOpen = false
                     },
                 )
             }
@@ -465,10 +491,17 @@ private data class ScreenState(
     val recording: Boolean = false,
     val paused: Boolean = false,
     val pendingPath: String? = null,
+    val timerActive: Boolean = false,
+    val timerTotalSeconds: Long? = null,
 )
 
-private fun RecordingState.toScreenState() =
-    ScreenState(recording = recording, paused = paused, pendingPath = pendingPath)
+private fun RecordingState.toScreenState() = ScreenState(
+    recording = recording,
+    paused = paused,
+    pendingPath = pendingPath,
+    timerActive = timerRemainingSeconds != null,
+    timerTotalSeconds = timerTotalSeconds,
+)
 
 @Composable
 private fun ElapsedText(modifier: Modifier = Modifier) {
@@ -491,6 +524,7 @@ private fun ElapsedText(modifier: Modifier = Modifier) {
 private fun MainLayout(
     recording: Boolean,
     paused: Boolean,
+    timerActive: Boolean,
     pendingPath: String?,
     pendingCount: Int,
     updateInfo: UpdateInfo?,
@@ -499,6 +533,7 @@ private fun MainLayout(
     onOpenDrawer: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenTranscript: () -> Unit,
+    onOpenTimer: () -> Unit,
 ) {
     val downloadingMessage = stringResource(R.string.record_update_downloading_toast)
     BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(24.dp)) {
@@ -529,11 +564,26 @@ private fun MainLayout(
                 } else {
                     Spacer(Modifier.width(8.dp))
                 }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(
-                        LucideIcons.settings,
-                        contentDescription = stringResource(R.string.cd_open_settings),
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (recording) {
+                        IconButton(onClick = onOpenTimer) {
+                            Icon(
+                                LucideIcons.timer,
+                                contentDescription = stringResource(R.string.cd_meeting_timer),
+                                tint = if (timerActive) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            LucideIcons.settings,
+                            contentDescription = stringResource(R.string.cd_open_settings),
+                        )
+                    }
                 }
             }
 
@@ -548,7 +598,12 @@ private fun MainLayout(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        TimerRow(recording = recording, paused = paused)
+                        TimerRow(
+                            recording = recording,
+                            paused = paused,
+                            timerActive = timerActive,
+                            onOpenTimer = onOpenTimer,
+                        )
                         Spacer(Modifier.height(24.dp))
                         LiveWaveform(
                             active = recording && !paused,
@@ -592,7 +647,12 @@ private fun MainLayout(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    TimerRow(recording = recording, paused = paused)
+                    TimerRow(
+                        recording = recording,
+                        paused = paused,
+                        timerActive = timerActive,
+                        onOpenTimer = onOpenTimer,
+                    )
                     Spacer(Modifier.height(32.dp))
                     LiveWaveform(
                         active = recording && !paused,
@@ -644,17 +704,73 @@ private fun MainLayout(
 }
 
 @Composable
-private fun TimerRow(recording: Boolean, paused: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (recording && !paused) {
-            Box(
-                Modifier
-                    .size(10.dp)
-                    .background(MaterialTheme.colorScheme.error, CircleShape),
-            )
-            Spacer(Modifier.width(10.dp))
+private fun TimerRow(
+    recording: Boolean,
+    paused: Boolean,
+    timerActive: Boolean,
+    onOpenTimer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (recording && !paused) {
+                Box(
+                    Modifier
+                        .size(10.dp)
+                        .background(MaterialTheme.colorScheme.error, CircleShape),
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            ElapsedText()
         }
-        ElapsedText()
+        AnimatedVisibility(
+            visible = timerActive,
+            enter = fadeIn() + scaleIn(initialScale = 0.9f),
+            exit = fadeOut(),
+        ) {
+            TimerCountdownChip(
+                onClick = onOpenTimer,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+    }
+}
+
+/** Live "24:31 left" pill; collects its own tick so the screen stays quiet. */
+@Composable
+private fun TimerCountdownChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val remainingFlow = remember {
+        App.recorder.state
+            .map { it.timerRemainingSeconds }
+            .distinctUntilChanged()
+    }
+    val initialRemaining = remember { App.recorder.state.value.timerRemainingSeconds }
+    val remaining by remainingFlow.collectAsStateWithLifecycle(initialRemaining)
+    val seconds = remaining ?: return
+    val label = stringResource(R.string.cd_timer_remaining, formatElapsed(seconds))
+    Surface(
+        onClick = onClick,
+        modifier = modifier.semantics { contentDescription = label },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                LucideIcons.timer,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.timer_remaining, formatElapsed(seconds)),
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+            )
+        }
     }
 }
 
@@ -758,4 +874,21 @@ private fun openAppSettings() {
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
+}
+
+private fun setMeetingTimer(seconds: Long) {
+    ContextCompat.startForegroundService(
+        App.context,
+        Intent(App.context, RecorderService::class.java)
+            .setAction(RecorderService.ACTION_SET_TIMER)
+            .putExtra(RecorderService.EXTRA_TIMER_SECONDS, seconds),
+    )
+}
+
+private fun clearMeetingTimer() {
+    ContextCompat.startForegroundService(
+        App.context,
+        Intent(App.context, RecorderService::class.java)
+            .setAction(RecorderService.ACTION_CLEAR_TIMER),
+    )
 }

@@ -60,4 +60,46 @@ class RecorderControllerTest {
         assertFalse(controller.state.value.paused)
         assertEquals("/rec/a.m4a", controller.state.value.pendingPath)
     }
+
+    @Test
+    fun `timer state is set, ticked, and cleared independently`() {
+        val controller = RecorderController()
+        controller.onStarted("/rec/a.m4a")
+
+        controller.onTimerSet(totalSeconds = 1_800, remainingSeconds = 1_800)
+        assertEquals(1_800L, controller.state.value.timerTotalSeconds)
+        assertEquals(1_800L, controller.state.value.timerRemainingSeconds)
+
+        controller.onTimerTick(1_799)
+        assertEquals(1_800L, controller.state.value.timerTotalSeconds)
+        assertEquals(1_799L, controller.state.value.timerRemainingSeconds)
+
+        controller.onTimerCleared()
+        assertNull(controller.state.value.timerTotalSeconds)
+        assertNull(controller.state.value.timerRemainingSeconds)
+    }
+
+    @Test
+    fun `start resets a timer left over from a previous session`() {
+        val controller = RecorderController()
+        controller.onStarted("/rec/a.m4a")
+        controller.onTimerSet(totalSeconds = 300, remainingSeconds = 120)
+
+        controller.onStarted("/rec/b.m4a")
+
+        assertNull(controller.state.value.timerTotalSeconds)
+        assertNull(controller.state.value.timerRemainingSeconds)
+    }
+
+    @Test
+    fun `finish clears the timer`() {
+        val controller = RecorderController()
+        controller.onStarted("/rec/a.m4a")
+        controller.onTimerSet(totalSeconds = 300, remainingSeconds = 120)
+
+        controller.onFinished()
+
+        assertNull(controller.state.value.timerTotalSeconds)
+        assertNull(controller.state.value.timerRemainingSeconds)
+    }
 }

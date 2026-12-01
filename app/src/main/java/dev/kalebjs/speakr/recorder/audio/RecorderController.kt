@@ -60,9 +60,39 @@ class RecorderController {
         _state.update { it.copy(transcript = text) }
     }
 
+    /** Arm (or replace) the meeting timer for the current session. */
+    fun onTimerSet(totalSeconds: Long, remainingSeconds: Long) {
+        _state.update {
+            it.copy(
+                timerTotalSeconds = totalSeconds,
+                timerRemainingSeconds = remainingSeconds,
+            )
+        }
+    }
+
+    fun onTimerTick(remainingSeconds: Long) {
+        _state.update { it.copy(timerRemainingSeconds = remainingSeconds) }
+    }
+
+    fun onTimerCleared() {
+        _state.update {
+            it.copy(
+                timerTotalSeconds = null,
+                timerRemainingSeconds = null,
+            )
+        }
+    }
+
     /** Capture ended; the send target (if any) stays for review. */
     fun onFinished() {
-        _state.update { it.copy(recording = false, paused = false) }
+        _state.update {
+            it.copy(
+                recording = false,
+                paused = false,
+                timerTotalSeconds = null,
+                timerRemainingSeconds = null,
+            )
+        }
     }
 
     /** Clear the clock and waveform once the recording was sent or discarded. */

@@ -49,6 +49,15 @@ internal object LucideIcons {
         icon("ChevronDown", "m6 9 6 6 6-6")
     }
 
+    val timer: ImageVector by lazy {
+        icon(
+            "Timer",
+            "M10 2h4",
+            "m12 14 3-3",
+            "M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16",
+        )
+    }
+
     val trash: ImageVector by lazy {
         icon(
             "Trash2",

@@ -8,4 +8,8 @@ data class RecordingState(
     val level: Double = 0.0,
     val transcript: String = "",
     val pendingPath: String? = null,
+    /** Seconds left on the meeting timer; null when no timer is armed. */
+    val timerRemainingSeconds: Long? = null,
+    /** Duration the armed timer was started with; null when no timer is armed. */
+    val timerTotalSeconds: Long? = null,
 )
