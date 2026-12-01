@@ -1,14 +1,13 @@
 package dev.kalebjs.speakr.recorder
 
 import dev.kalebjs.speakr.recorder.upload.BackoffPolicy
+import dev.kalebjs.speakr.recorder.upload.KickGate
 import dev.kalebjs.speakr.recorder.upload.QueuePolicy
 import dev.kalebjs.speakr.recorder.upload.QueueTransition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import java.io.File
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Drains the upload queue in the background. Failed uploads stay queued and
@@ -19,32 +18,15 @@ import java.util.concurrent.atomic.AtomicBoolean
 object UploadWorker {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val running = AtomicBoolean(false)
-    private val rerun = AtomicBoolean(false)
 
     /**
-     * Serialized drain with a rerun flag: a kick that arrives mid-drain is
-     * replayed instead of being silently dropped. Called from the UI thread,
-     * the capture thread, the connectivity callback, and service finalize.
+     * Serialized drain: a kick that arrives mid-drain is replayed instead of
+     * being silently dropped. Called from the UI thread, the capture thread,
+     * the connectivity callback, and service finalize.
      */
-    fun kick() {
-        if (!running.compareAndSet(false, true)) {
-            rerun.set(true)
-            return
-        }
-        scope.launch {
-            try {
-                do {
-                    rerun.set(false)
-                    drain()
-                } while (rerun.get())
-            } finally {
-                running.set(false)
-                // Close the race between the loop check and clearing the flag.
-                if (rerun.get()) kick()
-            }
-        }
-    }
+    private val kicks = KickGate(scope) { drain() }
+
+    fun kick() = kicks.kick()
 
     private suspend fun drain() {
         if (!App.isConfigured) return
