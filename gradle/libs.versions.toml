@@ -1,14 +1,14 @@
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
-composeBom = "2024.12.01"
-activityCompose = "1.9.3"
-lifecycle = "2.8.7"
-coreKtx = "1.15.0"
+agp = "9.5.3"
+kotlin = "2.4.21"
+composeBom = "2026.11.01"
+activityCompose = "1.13.0"
+lifecycle = "2.11.1"
+coreKtx = "1.19.1"
 securityCrypto = "1.1.0-alpha06"
 okhttp = "4.12.0"
-kotlinxSerialization = "1.7.3"
-kotlinxCoroutines = "1.9.0"
+kotlinxSerialization = "1.13.0"
+kotlinxCoroutines = "1.11.0"
 junit = "4.13.2"
 
 [libraries]
@@ -33,6 +33,5 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
