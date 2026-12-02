@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.9.0](https://github.com/KalebJS/speakr-recorder/compare/v1.8.0...v1.9.0) (2026-12-02)
+
+### Features
+
+* **ui:** add a color-first single-tag picker ([a1a947f](https://github.com/KalebJS/speakr-recorder/commit/a1a947f47fde61471ce79c81e32f0d45b0e447c4))
+
 ## [1.8.0](https://github.com/KalebJS/speakr-recorder/compare/v1.7.0...v1.8.0) (2026-12-02)
 
 ### Features
