@@ -4,7 +4,7 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
-    <ID>CyclomaticComplexMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:UploadWorker.kt$UploadWorker$private suspend fun drain()</ID>
     <ID>EmptyFunctionBlock:LiveTranscriber.kt$LiveTranscriber.&lt;no name provided&gt;${}</ID>
     <ID>FunctionNaming:LiveCaption.kt$@Composable internal fun LiveCaption(visible: Boolean, onOpenTranscript: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
@@ -48,18 +48,34 @@
     <ID>FunctionNaming:SlideToDiscard.kt$@Composable private fun BoxScope.DiscardTrackContent(label: String, labelAlpha: Float, offsetPx: Float, thumbSize: Dp, inset: Dp)</ID>
     <ID>FunctionNaming:SlideToDiscard.kt$@Preview(showBackground = true) @Composable private fun SlideToDiscardPreview()</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@Composable internal fun SubmissionDrawer( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:SubmissionDrawer.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipRow(tags: List&lt;Tag&gt;, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit)</ID>
+    <ID>FunctionNaming:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable internal fun TagColorPicker( tags: List&lt;Tag&gt;, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable private fun ColorSwatch(bucket: TagColorBucket, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable private fun RainbowSwatch(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable private fun SelectedTagChip(tag: Tag, onClear: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable private fun TagPickerBody(selectedTag: Tag?, onClear: () -&gt; Unit, picker: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Composable private fun TagSelectionSwap(selectedTag: Tag?, onClear: () -&gt; Unit, picker: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun ColorShelf(shelf: TagColorShelf, onBucket: (TagColorBucket) -&gt; Unit, onOverflow: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagColorPicker.kt$@Preview(showBackground = true, backgroundColor = 0xFFF7F3FA) @Composable private fun TagColorPickerPreview()</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable internal fun TagOptionChip(tag: Tag, selected: Boolean, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable internal fun TagPickerDialog( sections: List&lt;TagColorBucket&gt;, selectedId: Long?, onSelect: (Tag) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable private fun ColorDot(argb: Int?, size: Dp)</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable private fun ColorSectionHeader(bucket: TagColorBucket)</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable private fun PickerHeader(bucket: TagColorBucket?, title: String, onDismiss: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Composable private fun RainbowDot()</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun FlatTagRow(tags: List&lt;Tag&gt;, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit)</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PickerSections( sections: List&lt;TagColorBucket&gt;, selectedId: Long?, scrollHeight: Dp, onSelect: (Tag) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:TagPickerDialog.kt$@Preview(showBackground = true, backgroundColor = 0xFFF7F3FA) @Composable private fun TagOptionChipPreview()</ID>
     <ID>FunctionNaming:Theme.kt$@Composable fun SpeakrTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -&gt; Unit)</ID>
     <ID>InstanceOfCheckForException:UploadWorker.kt$UploadWorker$e is SpeakrException.Unauthorized</ID>
     <ID>LongMethod:RecordScreen.kt$@Composable private fun MainLayout( recording: Boolean, paused: Boolean, timerActive: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, onOpenTimer: () -&gt; Unit, )</ID>
     <ID>LongMethod:RecordScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RecordScreen( vm: MainViewModel, onOpenSettings: () -&gt; Unit, onStartRecording: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RecorderService.kt$RecorderService$private fun captureLoop()</ID>
     <ID>LongMethod:SetupScreen.kt$@Composable fun SetupScreen(vm: MainViewModel, onDone: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>LongMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:RecordScreen.kt$( recording: Boolean, paused: Boolean, timerActive: Boolean, pendingPath: String?, pendingCount: Int, updateInfo: UpdateInfo?, onPrimaryButton: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onOpenQueue: () -&gt; Unit, onOpenTranscript: () -&gt; Unit, onOpenTimer: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selected: List&lt;Long&gt;, onToggle: (Tag) -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SubmissionDrawer.kt$( recording: Boolean, paused: Boolean, uploading: Boolean, path: String?, tags: List&lt;Tag&gt;, onSubmit: (List&lt;Long&gt;) -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LoopWithTooManyJumpStatements:RecorderService.kt$RecorderService$while</ID>
     <ID>LoopWithTooManyJumpStatements:UploadWorker.kt$UploadWorker$for</ID>
@@ -109,7 +125,51 @@
     <ID>MagicNumber:SpeakrApi.kt$SpeakrApi$200</ID>
     <ID>MagicNumber:SpeakrApi.kt$SpeakrApi$401</ID>
     <ID>MagicNumber:SpeakrException.kt$500</ID>
-    <ID>MagicNumber:SubmissionDrawer.kt$7</ID>
+    <ID>MagicNumber:TagColorBuckets.kt$0xFFFFFF</ID>
+    <ID>MagicNumber:TagColorBuckets.kt$16</ID>
+    <ID>MagicNumber:TagColorBuckets.kt$6</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.03928</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.055</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.0722</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.2126</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.5</ID>
+    <ID>MagicNumber:TagColorMath.kt$0.7152</ID>
+    <ID>MagicNumber:TagColorMath.kt$0xFF</ID>
+    <ID>MagicNumber:TagColorMath.kt$1.055</ID>
+    <ID>MagicNumber:TagColorMath.kt$12.92</ID>
+    <ID>MagicNumber:TagColorMath.kt$155f</ID>
+    <ID>MagicNumber:TagColorMath.kt$15f</ID>
+    <ID>MagicNumber:TagColorMath.kt$16</ID>
+    <ID>MagicNumber:TagColorMath.kt$180f</ID>
+    <ID>MagicNumber:TagColorMath.kt$2.4</ID>
+    <ID>MagicNumber:TagColorMath.kt$200f</ID>
+    <ID>MagicNumber:TagColorMath.kt$24</ID>
+    <ID>MagicNumber:TagColorMath.kt$250f</ID>
+    <ID>MagicNumber:TagColorMath.kt$255.0</ID>
+    <ID>MagicNumber:TagColorMath.kt$255f</ID>
+    <ID>MagicNumber:TagColorMath.kt$290f</ID>
+    <ID>MagicNumber:TagColorMath.kt$330f</ID>
+    <ID>MagicNumber:TagColorMath.kt$345f</ID>
+    <ID>MagicNumber:TagColorMath.kt$360f</ID>
+    <ID>MagicNumber:TagColorMath.kt$45f</ID>
+    <ID>MagicNumber:TagColorMath.kt$4f</ID>
+    <ID>MagicNumber:TagColorMath.kt$60f</ID>
+    <ID>MagicNumber:TagColorMath.kt$6f</ID>
+    <ID>MagicNumber:TagColorMath.kt$70f</ID>
+    <ID>MagicNumber:TagColorMath.kt$8</ID>
+    <ID>MagicNumber:TagColorMath.kt$95f</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFF34D399</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFF60A5FA</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFFA78BFA</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFFF472B6</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFFF87171</ID>
+    <ID>MagicNumber:TagColorPicker.kt$0xFFFBBF24</ID>
+    <ID>MagicNumber:TagColorPicker.kt$120</ID>
+    <ID>MagicNumber:TagColorPicker.kt$180</ID>
+    <ID>MagicNumber:TagColorPicker.kt$6</ID>
+    <ID>MagicNumber:TagPickerDialog.kt$0.55f</ID>
+    <ID>MagicNumber:TagPickerDialog.kt$3</ID>
+    <ID>MagicNumber:TagPickerDialog.kt$4</ID>
     <ID>MaxLineLength:UploadQueueFileTest.kt$UploadQueueFileTest$"""[{"path":"/r/a.m4a","tagIds":[7],"createdAt":123,"attempts":2,"lastAttemptAt":5,"wifiOnly":true,"holdForReview":false}]"""</ID>
     <ID>NestedBlockDepth:Installer.kt$Installer$private fun download(url: String, onProgress: (Int) -&gt; Unit): File?</ID>
     <ID>NestedBlockDepth:Installer.kt$Installer$private fun install(apk: File)</ID>
@@ -140,6 +200,8 @@
     <ID>UnusedPrivateMember:RecordButton.kt$@Preview(showBackground = true) @Composable private fun RecordButtonPreview()</ID>
     <ID>UnusedPrivateMember:SlideToDiscard.kt$@Preview(showBackground = true) @Composable private fun SlideToDiscardPreview()</ID>
     <ID>UnusedPrivateMember:SubmissionDrawer.kt$@Preview(showBackground = true) @Composable private fun SubmissionDrawerPreview()</ID>
+    <ID>UnusedPrivateMember:TagColorPicker.kt$@Preview(showBackground = true, backgroundColor = 0xFFF7F3FA) @Composable private fun TagColorPickerPreview()</ID>
+    <ID>UnusedPrivateMember:TagPickerDialog.kt$@Preview(showBackground = true, backgroundColor = 0xFFF7F3FA) @Composable private fun TagOptionChipPreview()</ID>
     <ID>UnusedPrivateProperty:RecorderService.kt$RecorderService$val releasing = state == State.RELEASING</ID>
     <ID>UseCheckOrError:KickGateTest.kt$KickGateTest$throw IllegalStateException("boom")</ID>
     <ID>UseCheckOrError:RecorderService.kt$RecorderService$throw IllegalStateException("AudioRecord init failed")</ID>
@@ -170,5 +232,10 @@
     <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.material3.*</ID>
     <ID>WildcardImport:SubmissionDrawer.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:TagColorPicker.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:TagColorPicker.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:TagColorPicker.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:TagPickerDialog.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:TagPickerDialog.kt$import androidx.compose.material3.*</ID>
   </CurrentIssues>
 </SmellBaseline>
