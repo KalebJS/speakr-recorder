@@ -11,6 +11,7 @@
     <string name="action_back">Back</string>
     <string name="action_update">Update</string>
     <string name="action_not_now">Not now</string>
+    <string name="action_close">Close</string>
 
     <!-- Permissions -->
     <string name="permission_mic_required">Microphone permission is required to record</string>
@@ -62,7 +63,6 @@
     <string name="cd_record_resume">Resume recording</string>
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_dismiss_update">Dismiss update</string>
-    <string name="cd_tag_chip">Tag %1$s</string>
     <string name="cd_open_transcript">Open full transcript</string>
     <string name="cd_meeting_timer">Open meeting timer</string>
     <string name="cd_timer_remaining">Timer: %1$s remaining. Open meeting timer.</string>
@@ -124,13 +124,29 @@
     <string name="drawer_recording_body">Recording continues in the background. Pause or stop it to enable sending.</string>
     <string name="drawer_paused_body">Recording is paused. Sending will finish the session and upload.</string>
     <string name="drawer_uploading">Uploading…</string>
-    <string name="drawer_pick_tags">Pick one or more tags (optional), then send to Speakr.</string>
+    <string name="drawer_pick_tags">Pick one tag (optional), then send to Speakr.</string>
+    <string name="drawer_tag_title">Tag</string>
     <string name="drawer_stop_to_send">Stop recording to send</string>
     <string name="drawer_finish_and_send">Finish &amp; send to Speakr</string>
     <string name="drawer_send">Send to Speakr</string>
     <string name="drawer_discard">Discard recording</string>
     <string name="drawer_slide_to_discard">Slide to discard</string>
     <string name="drawer_no_tags">No tags available — they sync when your server is reachable. You can still send without a tag.</string>
+    <plurals name="tag_picker_count">
+        <item quantity="one">%1$d tag</item>
+        <item quantity="other">%1$d tags</item>
+    </plurals>
+    <plurals name="cd_color_swatch">
+        <item quantity="one">Color %1$s, %2$d tag</item>
+        <item quantity="other">Color %1$s, %2$d tags</item>
+    </plurals>
+    <plurals name="cd_uncolored_swatch">
+        <item quantity="one">No color, %1$d tag</item>
+        <item quantity="other">No color, %1$d tags</item>
+    </plurals>
+    <string name="cd_more_colors">More tags by color</string>
+    <string name="cd_clear_tag">Clear %1$s</string>
+    <string name="cd_tag_option">%1$s, %2$s</string>
 
     <!-- Setup -->
     <string name="setup_title">Set up your Speakr</string>

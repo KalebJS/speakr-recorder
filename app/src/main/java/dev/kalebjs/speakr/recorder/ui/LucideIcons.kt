@@ -41,6 +41,10 @@ internal object LucideIcons {
         icon("X", "M18 6 6 18", "m6 6 12 12")
     }
 
+    val moreHorizontal: ImageVector by lazy {
+        icon("MoreHorizontal", "M5 12h.01", "M12 12h.01", "M19 12h.01")
+    }
+
     val chevronUp: ImageVector by lazy {
         icon("ChevronUp", "m18 15-6-6-6 6")
     }

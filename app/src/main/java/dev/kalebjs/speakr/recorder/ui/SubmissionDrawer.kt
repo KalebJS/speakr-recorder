@@ -2,25 +2,15 @@ package dev.kalebjs.speakr.recorder.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.R
@@ -47,8 +37,17 @@ internal fun SubmissionDrawer(
     val initialElapsed = remember { App.recorder.state.value.elapsedSeconds }
     val elapsed by elapsedFlow.collectAsStateWithLifecycle(initialElapsed)
     // Keyed on the recording so selections never leak between sessions, while
-    // surviving rotation for the session they belong to.
-    var selected by rememberSaveable(path) { mutableStateOf(emptyList<Long>()) }
+    // surviving rotation for the session they belong to. One tag per recording.
+    var selectedId by rememberSaveable(path) { mutableStateOf<Long?>(null) }
+    val selectedTag = selectedId?.let { id -> tags.firstOrNull { it.id == id } }
+
+    // A tag removed on the server must not linger as an invisible selection.
+    LaunchedEffect(tags) {
+        if (selectedId != null && tags.isNotEmpty() && tags.none { it.id == selectedId }) {
+            selectedId = null
+        }
+    }
+
     SubmissionDrawerContent(
         recording = recording,
         paused = paused,
@@ -56,11 +55,10 @@ internal fun SubmissionDrawer(
         enabled = path != null,
         tags = tags,
         elapsed = elapsed,
-        selected = selected,
-        onToggle = { tag ->
-            selected = if (tag.id in selected) selected - tag.id else selected + tag.id
-        },
-        onSubmit = { onSubmit(selected) },
+        selectedTag = selectedTag,
+        onSelect = { selectedId = it.id },
+        onClear = { selectedId = null },
+        onSubmit = { onSubmit(listOfNotNull(selectedId)) },
         onDiscard = onDiscard,
         modifier = modifier,
     )
@@ -74,8 +72,9 @@ private fun SubmissionDrawerContent(
     enabled: Boolean,
     tags: List<Tag>,
     elapsed: Long,
-    selected: List<Long>,
-    onToggle: (Tag) -> Unit,
+    selectedTag: Tag?,
+    onSelect: (Tag) -> Unit,
+    onClear: () -> Unit,
     onSubmit: () -> Unit,
     onDiscard: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,10 +115,11 @@ private fun SubmissionDrawerContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        TagChipRow(
+        TagColorPicker(
             tags = tags,
-            selected = selected,
-            onToggle = onToggle,
+            selectedTag = selectedTag,
+            onSelect = onSelect,
+            onClear = onClear,
         )
 
         Button(
@@ -153,71 +153,28 @@ private fun SubmissionDrawerContent(
     }
 }
 
-/** Flowing chip layout — wraps naturally, no ragged fixed rows. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TagChipRow(tags: List<Tag>, selected: List<Long>, onToggle: (Tag) -> Unit) {
-    if (tags.isEmpty()) {
-        Text(
-            stringResource(R.string.drawer_no_tags),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        return
-    }
-    FlowRow {
-        tags.forEach { tag ->
-            val isSel = selected.contains(tag.id)
-            val bg = if (isSel) {
-                parseTagColor(tag.color) ?: MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-            val fg = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-            val description = stringResource(R.string.cd_tag_chip, tag.name)
-            Box(
-                modifier = Modifier
-                    .padding(end = 8.dp, bottom = 8.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(bg)
-                    .toggleable(
-                        value = isSel,
-                        role = Role.Checkbox,
-                        onValueChange = { onToggle(tag) },
-                    )
-                    .semantics { contentDescription = description }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            ) {
-                Text(tag.name, color = fg, fontSize = 14.sp)
-            }
-        }
-    }
-}
-
-private fun parseTagColor(hex: String?): Color? {
-    if (hex == null || !hex.startsWith("#") || hex.length < 7) return null
-    return try {
-        Color(hex.toColorInt())
-    } catch (_: Exception) {
-        null
-    }
-}
-
+/**
+ * The drawer's tag section, previewed in its picked state. The picker itself
+ * is exercised by the TagColorPicker previews.
+ */
 @Preview(showBackground = true)
 @Composable
 private fun SubmissionDrawerPreview() {
+    val tags = listOf(
+        Tag(id = 1, name = "Work", color = "#FF8A00"),
+        Tag(id = 2, name = "Personal", color = null),
+    )
     SpeakrTheme {
         SubmissionDrawerContent(
             recording = true,
             paused = true,
             uploading = false,
             enabled = true,
-            tags = listOf(
-                Tag(id = 1, name = "Work", color = "#FF8A00"),
-                Tag(id = 2, name = "Personal", color = null),
-            ),
+            tags = tags,
             elapsed = 42,
-            selected = listOf(1L),
-            onToggle = {},
+            selectedTag = tags[0],
+            onSelect = {},
+            onClear = {},
             onSubmit = {},
             onDiscard = {},
         )
