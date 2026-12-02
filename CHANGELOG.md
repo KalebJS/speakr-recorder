@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.8.0](https://github.com/KalebJS/speakr-recorder/compare/v1.7.0...v1.8.0) (2026-12-02)
+
+### Features
+
+* **ui:** add meeting timer that pauses recording at zero ([8f34a2b](https://github.com/KalebJS/speakr-recorder/commit/8f34a2bb303679c9fa5d7056683eb95a062263bb))
+
 ## [1.7.0](https://github.com/KalebJS/speakr-recorder/compare/v1.6.5...v1.7.0) (2026-12-01)
 
 ### Features
