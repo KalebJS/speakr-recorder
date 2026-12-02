@@ -7,12 +7,34 @@
     <ID>CyclomaticComplexMethod:SubmissionDrawer.kt$@Composable private fun SubmissionDrawerContent( recording: Boolean, paused: Boolean, uploading: Boolean, enabled: Boolean, tags: List&lt;Tag&gt;, elapsed: Long, selectedTag: Tag?, onSelect: (Tag) -&gt; Unit, onClear: () -&gt; Unit, onSubmit: () -&gt; Unit, onDiscard: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:UploadWorker.kt$UploadWorker$private suspend fun drain()</ID>
     <ID>EmptyFunctionBlock:LiveTranscriber.kt$LiveTranscriber.&lt;no name provided&gt;${}</ID>
+    <ID>FunctionNaming:AiFailureText.kt$@Composable internal fun AiFailureCard(failure: AiFailure, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiModelPicker.kt$@Composable internal fun ModelPickerDialog( models: List&lt;AiModel&gt;, selected: String, onSelect: (String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AiModelPicker.kt$@Composable private fun ModelPickerContent( models: List&lt;AiModel&gt;, selected: String, onSelect: (String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AiProviderFields.kt$@Composable internal fun AiProviderFields(vm: MainViewModel, form: AiFormState, provider: AiProvider, models: List&lt;AiModel&gt;)</ID>
+    <ID>FunctionNaming:AiProviderFields.kt$@Composable private fun AiModelActions(vm: MainViewModel, form: AiFormState, provider: AiProvider, models: List&lt;AiModel&gt;)</ID>
+    <ID>FunctionNaming:AiProviderFields.kt$@Composable private fun AiTestActions(vm: MainViewModel, form: AiFormState, provider: AiProvider)</ID>
+    <ID>FunctionNaming:AiSettingsSection.kt$@Composable internal fun AiSettingsSection(vm: MainViewModel, form: AiFormState, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiSettingsSection.kt$@Composable private fun AiEnableSwitch(form: AiFormState)</ID>
+    <ID>FunctionNaming:AiSettingsSection.kt$@Composable private fun AiProviderPicker(form: AiFormState)</ID>
+    <ID>FunctionNaming:AiSettingsSection.kt$@Composable private fun AiSectionHeader()</ID>
+    <ID>FunctionNaming:AiSummaryContent.kt$@Composable internal fun SummaryBody( summary: MeetingSummary, failure: AiFailure?, loading: Boolean, onRetry: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AiSummaryContent.kt$@Composable private fun BulletSection(@StringRes title: Int, items: List&lt;String&gt;, subtitle: String? = null)</ID>
+    <ID>FunctionNaming:AiSummaryContent.kt$@Composable private fun CurrentTopicCard(topic: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiSummaryContent.kt$@Composable private fun SummarySection(@StringRes title: Int, subtitle: String? = null, content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable internal fun AiSummaryTab( sessionPath: String?, transcript: String, provider: AiProvider?, model: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun AiToolbar( destination: String, updatedAtMillis: Long?, loading: Boolean, canRefresh: Boolean, onRefresh: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun AutoSummarizeOnce(sessionPath: String?, phase: AiSummaryPhase, transcript: String)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun EmptyState(hasTranscript: Boolean, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun FailureState(failure: AiFailure, onRetry: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun LoadingState(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun SummaryPane(state: AiSummaryState, hasTranscript: Boolean, onRefresh: () -&gt; Unit, modifier: Modifier)</ID>
+    <ID>FunctionNaming:AiSummaryTab.kt$@Composable private fun UpdatedAgo(updatedAtMillis: Long)</ID>
     <ID>FunctionNaming:LiveCaption.kt$@Composable internal fun LiveCaption(visible: Boolean, onOpenTranscript: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveCaption.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun LiveCaptionContent( transcript: String, visible: Boolean, onOpenTranscript: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:LiveCaption.kt$@Preview(showBackground = true) @Composable private fun LiveCaptionPreview()</ID>
-    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable internal fun LiveTranscriptPage( recording: Boolean, paused: Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable internal fun LiveTranscriptPage( recording: Boolean, paused: Boolean, sessionPath: String?, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun JumpToLatest(visible: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun LiveTranscriptPageContent( transcript: String, status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun LiveTranscriptPageContent( transcript: String, status: TranscriptStatus, aiState: TranscriptAiState, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptBackButton(onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptBody(transcript: String, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveTranscriptPage.kt$@Composable private fun TranscriptHeader(status: TranscriptStatus, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
