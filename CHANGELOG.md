@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.0](https://github.com/KalebJS/speakr-recorder/compare/v1.9.0...v1.10.0) (2026-12-02)
+
+### Features
+
+* add optional AI meeting summaries ([74eea9b](https://github.com/KalebJS/speakr-recorder/commit/74eea9ba56081a6e52f58d3e21f1e449ab99bce2))
+
 ## [1.9.0](https://github.com/KalebJS/speakr-recorder/compare/v1.8.0...v1.9.0) (2026-12-02)
 
 ### Features
