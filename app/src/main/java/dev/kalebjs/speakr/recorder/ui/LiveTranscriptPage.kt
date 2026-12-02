@@ -23,18 +23,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -50,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kalebjs.speakr.recorder.App
 import dev.kalebjs.speakr.recorder.R
+import dev.kalebjs.speakr.recorder.ai.AiProvider
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -57,7 +61,15 @@ import kotlinx.coroutines.launch
 /** How close to the bottom still counts as "following the newest words". */
 private val FOLLOW_THRESHOLD = 48.dp
 
-private data class TranscriptStatus(val recording: Boolean, val paused: Boolean, val elapsed: Long)
+private data class TranscriptStatus(
+    val recording: Boolean,
+    val paused: Boolean,
+    val elapsed: Long,
+    val sessionPath: String? = null,
+)
+
+/** AI configuration for the transcript page, kept in one parameter. */
+private data class TranscriptAiState(val configured: Boolean, val provider: AiProvider?, val model: String)
 
 /**
  * Full-screen live transcript for the current recording: the complete text
@@ -69,6 +81,7 @@ private data class TranscriptStatus(val recording: Boolean, val paused: Boolean,
 internal fun LiveTranscriptPage(
     recording: Boolean,
     paused: Boolean,
+    sessionPath: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,9 +105,21 @@ internal fun LiveTranscriptPage(
     val initialElapsed = remember { App.recorder.state.value.elapsedSeconds }
     val elapsed by elapsedFlow.collectAsStateWithLifecycle(initialElapsed)
 
+    val settings by App.settings.state.collectAsStateWithLifecycle()
+
     LiveTranscriptPageContent(
         transcript = transcript,
-        status = TranscriptStatus(recording = recording, paused = paused, elapsed = elapsed),
+        status = TranscriptStatus(
+            recording = recording,
+            paused = paused,
+            elapsed = elapsed,
+            sessionPath = sessionPath,
+        ),
+        aiState = TranscriptAiState(
+            configured = settings.aiConfigured,
+            provider = settings.aiProvider,
+            model = settings.aiModel,
+        ),
         onBack = onBack,
         modifier = modifier,
     )
@@ -104,10 +129,18 @@ internal fun LiveTranscriptPage(
 private fun LiveTranscriptPageContent(
     transcript: String,
     status: TranscriptStatus,
+    aiState: TranscriptAiState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.transcript_title)
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+
+    // Turning AI off while this page is open must not leave a dead tab shown.
+    LaunchedEffect(aiState.configured) {
+        if (!aiState.configured) selectedTab = 0
+    }
+
     Surface(
         modifier = modifier
             .fillMaxSize()
@@ -116,11 +149,45 @@ private fun LiveTranscriptPageContent(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             TranscriptHeader(status = status, onBack = onBack)
-            HorizontalDivider()
-            TranscriptBody(
-                transcript = transcript,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
+            PrimaryTabRow(selectedTabIndex = selectedTab) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text(stringResource(R.string.transcript_tab)) },
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    enabled = aiState.configured,
+                    text = { Text(stringResource(R.string.ai_tab)) },
+                )
+            }
+            // A configured provider with the master switch off is the one case
+            // where a disabled tab is genuinely surprising; say why.
+            if (!aiState.configured && aiState.provider != null) {
+                Text(
+                    text = stringResource(R.string.ai_tab_off_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            when (selectedTab) {
+                0 -> TranscriptBody(
+                    transcript = transcript,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+
+                else -> AiSummaryTab(
+                    sessionPath = status.sessionPath,
+                    transcript = transcript,
+                    provider = aiState.provider,
+                    model = aiState.model,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -283,7 +350,13 @@ private fun LiveTranscriptPagePreview() {
             transcript = "This is what the full live transcript looks like while you are recording. " +
                 "New words keep arriving and the page follows along until you scroll up to read " +
                 "something you missed.",
-            status = TranscriptStatus(recording = true, paused = false, elapsed = 83),
+            status = TranscriptStatus(
+                recording = true,
+                paused = false,
+                elapsed = 83,
+                sessionPath = "preview",
+            ),
+            aiState = TranscriptAiState(configured = false, provider = null, model = ""),
             onBack = {},
         )
     }

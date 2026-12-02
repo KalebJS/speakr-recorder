@@ -69,11 +69,69 @@
 
     <!-- Live transcript page -->
     <string name="transcript_title">Live transcript</string>
-    <string name="transcript_subtitle">Recognized on your device — nothing leaves your phone.</string>
+    <string name="transcript_subtitle">Recognized live on this device.</string>
     <string name="transcript_status_live">Live · %1$s</string>
     <string name="transcript_status_paused">Paused · %1$s</string>
     <string name="transcript_empty">Listening for speech…</string>
     <string name="transcript_jump_latest">Jump to latest</string>
+    <string name="transcript_tab">Transcript</string>
+
+    <!-- AI summaries -->
+    <string name="ai_tab">AI</string>
+    <string name="ai_tab_off_hint">AI summaries are off — turn them on in Settings.</string>
+    <string name="ai_settings_title">AI summaries</string>
+    <string name="ai_settings_body">Optional. Connect a provider to get a running summary, key points, and the current topic while you record. Transcript text is sent from this phone to the provider you choose.</string>
+    <string name="ai_enable">Enable AI summaries</string>
+    <string name="ai_enable_body">Adds an AI tab to the live transcript. Off by default.</string>
+    <string name="ai_provider">Provider</string>
+    <string name="ai_provider_off">Off</string>
+    <string name="ai_api_key">API key</string>
+    <string name="ai_api_key_optional">API key (optional)</string>
+    <string name="ai_api_key_hint">Stored encrypted on this device and sent only to %1$s.</string>
+    <string name="ai_ollama_url">Ollama server URL</string>
+    <string name="ai_ollama_url_placeholder">http://192.168.1.20:11434</string>
+    <string name="ai_ollama_url_hint">Use your computer\'s LAN address, for example http://192.168.1.20:11434</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_model_hint">Type a model ID or load the list below.</string>
+    <string name="ai_load_models">Load models</string>
+    <string name="ai_loading_models">Loading models…</string>
+    <string name="ai_models_empty">No models returned — type the model ID above.</string>
+    <string name="ai_models_no_match">No models match your search.</string>
+    <string name="ai_pick_model">Choose a model</string>
+    <string name="ai_search_models">Search models</string>
+    <string name="ai_test">Test connection</string>
+    <string name="ai_testing">Testing…</string>
+    <string name="ai_test_ok">Connected — the model replied.</string>
+    <string name="ai_incomplete">Finish the setup above to turn on the AI tab.</string>
+    <string name="ai_enable_hint">Turn on Enable AI summaries above to show the AI tab.</string>
+    <string name="ai_privacy_note">Your key is stored encrypted on this device. Transcripts are sent directly to the provider, never to Speakr Recorder.</string>
+    <string name="ai_sent_to">Sent to %1$s · %2$s</string>
+    <string name="ai_sent_to_provider">Sent to %1$s</string>
+    <string name="ai_refresh">Refresh summary</string>
+    <string name="ai_updated_just_now">Updated just now</string>
+    <string name="ai_updated_minutes">Updated %1$d min ago</string>
+    <string name="ai_updated_hours">Updated %1$d h ago</string>
+    <string name="ai_updated_days">Updated %1$d d ago</string>
+    <string name="ai_summarizing">Summarizing the transcript…</string>
+    <string name="ai_empty">Tap refresh to summarize the conversation so far.</string>
+    <string name="ai_empty_listening">Listening for speech…</string>
+    <string name="ai_summary">Summary</string>
+    <string name="ai_key_points">Key points</string>
+    <string name="ai_decisions">Decisions</string>
+    <string name="ai_action_items">Action items</string>
+    <string name="ai_catch_up">Catch up</string>
+    <string name="ai_catch_up_subtitle">What you need to know if you weren\'t paying attention</string>
+    <string name="ai_current_topic">Current topic</string>
+    <string name="ai_retry">Try again</string>
+    <string name="ai_error_not_configured">AI summaries aren\'t set up yet. Add a provider in Settings.</string>
+    <string name="ai_error_unauthorized">The API key was rejected. Check it in Settings.</string>
+    <string name="ai_error_rate_limited">The provider is rate limiting requests. Wait a moment, then refresh.</string>
+    <string name="ai_error_http">The provider returned an error (%1$d).</string>
+    <string name="ai_error_network">Couldn\'t reach the provider. Check your connection.</string>
+    <string name="ai_error_malformed">The provider sent an unexpected response.</string>
+    <string name="ai_error_empty">There\'s nothing to summarize yet.</string>
+    <string name="ai_error_unknown">Something went wrong while summarizing.</string>
+    <string name="ai_error_detail">Details: %1$s</string>
 
     <!-- Mobile-data prompt -->
     <string name="metered_title">On mobile data</string>
@@ -168,7 +226,7 @@
     <string name="setup_theme_system">System</string>
     <string name="setup_theme_light">Light</string>
     <string name="setup_theme_dark">Dark</string>
-    <string name="setup_save">Save and start</string>
+    <string name="setup_save">Save</string>
     <string name="setup_token_note">Your token is stored encrypted on this device and sent only to your Speakr server.</string>
 
     <!-- Notifications and recorder service -->

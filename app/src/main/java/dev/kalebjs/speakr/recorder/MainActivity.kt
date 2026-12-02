@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import dev.kalebjs.speakr.recorder.ai.AiSetupController
 import dev.kalebjs.speakr.recorder.audio.RecorderService
 import dev.kalebjs.speakr.recorder.data.PendingUpload
 import dev.kalebjs.speakr.recorder.data.Settings
@@ -105,6 +106,12 @@ class MainViewModel : ViewModel() {
             }
         }
     }
+
+    /**
+     * Model catalog and connection-test state for the setup screen. Lazy so it
+     * can capture [viewModelScope] without touching it during construction.
+     */
+    val aiSetup: AiSetupController by lazy { AiSetupController(viewModelScope) }
 
     fun submit(path: String, tagIds: List<Long>, forceNow: Boolean = false) {
         if (uploadingPath.value != null) return

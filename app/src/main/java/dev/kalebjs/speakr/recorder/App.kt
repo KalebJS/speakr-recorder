@@ -6,6 +6,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Environment
 import android.provider.MediaStore
+import dev.kalebjs.speakr.recorder.ai.AiSummaryController
+import dev.kalebjs.speakr.recorder.ai.aiConfig
 import dev.kalebjs.speakr.recorder.audio.RecorderController
 import dev.kalebjs.speakr.recorder.data.SendArbiter
 import dev.kalebjs.speakr.recorder.data.SettingsRepository
@@ -47,6 +49,18 @@ object App {
 
     /** Recording state shared by the service, transcriber, and UI. */
     val recorder = RecorderController()
+
+    /**
+     * Live AI summary state for the transcript's AI tab. Created lazily so the
+     * config lambda can read [settings] after [init] has run; the lambda itself
+     * is only evaluated when a summary is requested.
+     */
+    val ai: AiSummaryController by lazy {
+        AiSummaryController(
+            scope = appScope,
+            config = { settings.current.aiConfig() },
+        )
+    }
 
     private val _tags = MutableStateFlow<List<Tag>>(emptyList())
     val tags: StateFlow<List<Tag>> = _tags.asStateFlow()

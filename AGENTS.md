@@ -29,6 +29,8 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 - Elapsed time is sample-counted, not wall clock. The meeting timer is the opposite: `MeetingTimer` uses `SystemClock.elapsedRealtime()`, is checked in the capture loop, and auto-pauses at zero. Keep timer ownership in the service so it works screen-off.
 - Uploads are local-first: files land in `recordings/`, then go through `UploadQueueRepository` + `UploadWorker` (backoff, Wi-Fi-only, review holds). `UploadWorker` is not AndroidX WorkManager; it is a kicked coroutine singleton. `SendArbiter` guarantees one sender per path.
 - Settings use `EncryptedSharedPreferences` (`androidx.security:security-crypto` pinned at 1.1.0). Changing storage requires the encrypted-file migration noted in the README.
+- `ai/` is the optional AI layer. `AiClient` calls OpenAI-compatible providers (OpenAI, Grok, OpenRouter, Ollama) and Anthropic directly from the phone — there is no proxy or backend. `MeetingSummary` owns the prompt, JSON parsing, and transcript trimming; `AiSummaryController` holds one summary state in `App.ai`, keyed by session path. Provider keys live in the same EncryptedSharedPreferences as the Speakr token.
+- The AI tab is greyed out unless `Settings.aiConfigured`. The first visit to the tab summarizes once; after that only an explicit refresh sends the transcript. Do not add background or recurring AI calls without an explicit user action: transcripts only leave the device when AI is configured and the user opens the tab.
 
 ## Conventions and gotchas
 

@@ -227,6 +227,7 @@ fun RecordScreen(
                 LiveTranscriptPage(
                     recording = recording,
                     paused = paused,
+                    sessionPath = pendingPath,
                     onBack = { transcriptOpen = false },
                 )
             }
